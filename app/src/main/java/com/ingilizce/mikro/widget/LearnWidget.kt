@@ -54,6 +54,10 @@ private object WidgetStore {
 class LearnWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
+        guarded(context) { update(context) }
+    }
+
+    private fun update(context: Context) {
         // Periodic system update (~30 min): rotate an untouched card so the home screen stays fresh.
         val w = WidgetStore.load(context)
         val stale = !w.revealed && System.currentTimeMillis() - w.shownAt > ROTATE_AFTER_MS
@@ -67,6 +71,10 @@ class LearnWidget : AppWidgetProvider() {
         super.onReceive(context, intent)
         val action = intent.action ?: return
         if (action !in OWN_ACTIONS) return
+        guarded(context) { handle(context, intent, action) }
+    }
+
+    private fun handle(context: Context, intent: Intent, action: String) {
         val w = WidgetStore.load(context)
         val id = intent.getStringExtra(EXTRA_ID)
         // Ignore taps on a card that has already been replaced (e.g. double tap).
@@ -103,6 +111,55 @@ class LearnWidget : AppWidgetProvider() {
 
         fun component(c: Context) = ComponentName(c, LearnWidget::class.java)
 
+        private fun errorPrefs(c: Context) =
+            c.applicationContext.getSharedPreferences("widget_errors", Context.MODE_PRIVATE)
+
+        /** Last error the widget hit on this phone, shown in Settings so it can be reported. */
+        fun lastError(c: Context): String? = errorPrefs(c).getString("last", null)
+
+        private fun describe(t: Throwable): String =
+            "${t.javaClass.simpleName}: ${t.message}".take(400)
+
+        /** Runs widget work; on failure records the error and shows a simple tap-to-open card. */
+        private fun guarded(c: Context, block: () -> Unit) {
+            try {
+                block()
+            } catch (t: Throwable) {
+                errorPrefs(c).edit().putString("last", describe(t)).apply()
+                showFallback(c)
+            }
+        }
+
+        private fun showFallback(c: Context) {
+            try {
+                val mgr = AppWidgetManager.getInstance(c)
+                val ids = mgr.getAppWidgetIds(component(c))
+                if (ids.isEmpty()) return
+                val v = RemoteViews(c.packageName, R.layout.widget_fallback)
+                v.setOnClickPendingIntent(R.id.w_fallback, openApp(c))
+                mgr.updateAppWidget(ids, v)
+            } catch (ignored: Throwable) {
+            }
+        }
+
+        /**
+         * Builds the widget and draws it inside the app, the same way the home screen would.
+         * Returns null when it works, otherwise the error text.
+         */
+        fun selfTest(c: Context): String? = try {
+            var w = WidgetStore.load(c)
+            if (w.phraseId == null) {
+                advance(c)
+                w = WidgetStore.load(c)
+            }
+            listOf(w.copy(revealed = false), w.copy(revealed = true)).forEach { card ->
+                build(c, card).apply(c, android.widget.FrameLayout(c))
+            }
+            null
+        } catch (t: Throwable) {
+            describe(t)
+        }
+
         fun hasWidgets(c: Context): Boolean =
             AppWidgetManager.getInstance(c).getAppWidgetIds(component(c)).isNotEmpty()
 
@@ -128,6 +185,10 @@ class LearnWidget : AppWidgetProvider() {
 
         /** Redraws every placed widget. Safe to call from anywhere (app, notifications). */
         fun refreshAll(c: Context) {
+            guarded(c) { redraw(c) }
+        }
+
+        private fun redraw(c: Context) {
             val mgr = AppWidgetManager.getInstance(c)
             val ids = mgr.getAppWidgetIds(component(c))
             if (ids.isEmpty()) return

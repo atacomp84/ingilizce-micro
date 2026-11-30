@@ -32,6 +32,7 @@ import com.ingilizce.mikro.data.AppSettings
 import com.ingilizce.mikro.data.Settings
 import com.ingilizce.mikro.notify.Notifier
 import com.ingilizce.mikro.notify.Reminder
+import com.ingilizce.mikro.widget.LearnWidget
 import kotlin.math.roundToInt
 
 @Composable
@@ -61,6 +62,7 @@ fun SettingsScreen() {
     }
 
     val paused = s.pausedUntil > System.currentTimeMillis()
+    var widgetTest by remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier
@@ -70,6 +72,43 @@ fun SettingsScreen() {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ScreenHeader("Ayarlar", "Widget her zaman çalışır; bildirimler isteğe bağlı")
+
+        SectionCard {
+            Text("Widget", style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (LearnWidget.hasWidgets(context)) "Ana ekranda widget var." else "Ana ekranda henüz widget yok.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = {
+                    val error = LearnWidget.selfTest(context)
+                    LearnWidget.refreshAll(context)
+                    widgetTest = error?.let { "Hata: $it" } ?: "Widget testi başarılı."
+                }) { Text("Widget'ı test et") }
+                FilledTonalButton(onClick = {
+                    if (!LearnWidget.requestPin(context)) {
+                        Toast.makeText(
+                            context,
+                            "Ana ekranda boş bir yere basılı tut → Widget'lar → İngilizce Mikro",
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                }) { Text("Widget ekle") }
+            }
+            val shown = widgetTest ?: LearnWidget.lastError(context)?.let { "Son widget hatası: $it" }
+            if (shown != null) {
+                Text(
+                    shown,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (shown.startsWith("Widget testi başarılı")) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+            }
+        }
 
         SectionCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
