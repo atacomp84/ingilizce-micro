@@ -72,6 +72,7 @@ object Reminder {
 
 class LearnWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
+        GoalReminder.schedule(applicationContext)
         if (Reminder.shouldSendNow(applicationContext)) {
             Notifier.showQuestion(applicationContext)
         }

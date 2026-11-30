@@ -1,6 +1,7 @@
 package com.ingilizce.mikro.data
 
 import android.content.Context
+import java.util.Calendar
 
 /** Review state of one phrase (Leitner box system). */
 data class CardState(
@@ -19,6 +20,8 @@ data class Stats(val learned: Int, val due: Int, val fresh: Int)
 object SrsStore {
     private const val PREFS = "srs"
     private const val KEY_LAST = "_last_shown"
+    private const val KEY_DAY = "_day"
+    private const val KEY_DAY_COUNT = "_day_count"
     private const val MIN = 60_000L
     private const val HOUR = 60 * MIN
     private const val DAY = 24 * HOUR
@@ -47,7 +50,23 @@ object SrsStore {
         prefs(c).edit().putString(id, "${s.box}|${s.due}|${s.reviews}|${s.wrong}").apply()
     }
 
+    /** Today's date as a number like 20261130 (phone's local time). */
+    fun today(now: Long = System.currentTimeMillis()): Int {
+        val cal = Calendar.getInstance().apply { timeInMillis = now }
+        return cal.get(Calendar.YEAR) * 10000 + (cal.get(Calendar.MONTH) + 1) * 100 + cal.get(Calendar.DAY_OF_MONTH)
+    }
+
+    /** How many cards were answered today (app, widget or notification). */
+    fun todayCount(c: Context): Int {
+        val p = prefs(c)
+        return if (p.getInt(KEY_DAY, 0) == today()) p.getInt(KEY_DAY_COUNT, 0) else 0
+    }
+
     fun answer(c: Context, id: String, correct: Boolean, now: Long = System.currentTimeMillis()) {
+        prefs(c).edit()
+            .putInt(KEY_DAY, today(now))
+            .putInt(KEY_DAY_COUNT, todayCount(c) + 1)
+            .apply()
         val s = get(c, id)
         val newBox = if (correct) (s.box + 1).coerceAtMost(MAX_BOX) else 0
         put(

@@ -71,7 +71,7 @@ fun SettingsScreen() {
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ScreenHeader("Ayarlar", "Widget her zaman çalışır; bildirimler isteğe bağlı")
+        ScreenHeader("Ayarlar")
 
         SectionCard {
             Text("Widget", style = MaterialTheme.typography.titleMedium)
@@ -111,11 +111,39 @@ fun SettingsScreen() {
         }
 
         SectionCard {
+            Text("Günlük hedef", style = MaterialTheme.typography.titleMedium)
+            SettingSlider(
+                label = "Günde",
+                value = "${s.dailyGoal} kalıp",
+                sliderValue = s.dailyGoal.toFloat(),
+                range = 5f..30f,
+                steps = 4,
+            ) {
+                update(s.copy(dailyGoal = (it / 5f).roundToInt() * 5))
+                LearnWidget.refreshAll(context)
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("12:00 ve 20:00 hatırlatıcısı", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Hedef bitmediyse bildirim gelir.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = s.goalReminder, onCheckedChange = { on ->
+                    update(s.copy(goalReminder = on))
+                    if (on) ensurePermission()
+                })
+            }
+        }
+
+        SectionCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Gün içi bildirimler", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Sessiz gelir, ses ve titreşim yok.",
+                        "Gün içinde sessiz kartlar.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

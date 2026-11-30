@@ -17,11 +17,13 @@ class NotificationActionReceiver : BroadcastReceiver() {
             Notifier.ACTION_REVEAL -> Notifier.showAnswer(context, phrase)
             Notifier.ACTION_KNEW -> {
                 SrsStore.answer(context, id, correct = true)
+                GoalReminder.onAnswered(context)
                 Notifier.cancel(context)
                 LearnWidget.refreshAll(context)
             }
             Notifier.ACTION_DIDNT -> {
                 SrsStore.answer(context, id, correct = false)
+                GoalReminder.onAnswered(context)
                 Notifier.cancel(context)
                 LearnWidget.refreshAll(context)
             }

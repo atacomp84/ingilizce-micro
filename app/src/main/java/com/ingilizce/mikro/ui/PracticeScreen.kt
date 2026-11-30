@@ -50,6 +50,8 @@ import com.ingilizce.mikro.R
 import com.ingilizce.mikro.data.Phrase
 import com.ingilizce.mikro.data.PhraseRepository
 import com.ingilizce.mikro.data.SrsStore
+import com.ingilizce.mikro.data.dailyProgress
+import com.ingilizce.mikro.notify.GoalReminder
 import com.ingilizce.mikro.speech.Speaker
 import com.ingilizce.mikro.widget.LearnWidget
 import kotlin.math.roundToInt
@@ -61,6 +63,7 @@ fun PracticeScreen(speaker: Speaker) {
     var version by remember { mutableIntStateOf(0) }
     val phrases = remember(version) { PhraseRepository.all(context) }
     val stats = remember(version) { SrsStore.stats(context, phrases) }
+    val today = remember(version) { dailyProgress(context) }
 
     var current by remember { mutableStateOf(SrsStore.nextAndMark(context, PhraseRepository.all(context))) }
     var revealed by remember { mutableStateOf(false) }
@@ -69,6 +72,8 @@ fun PracticeScreen(speaker: Speaker) {
 
     fun answer(correct: Boolean) {
         current?.let { SrsStore.answer(context, it.id, correct) }
+        GoalReminder.onAnswered(context)
+        LearnWidget.refreshAll(context)
         current = SrsStore.nextAndMark(context, PhraseRepository.all(context))
         revealed = false
         trToEn = Random.nextInt(3) != 0
@@ -84,19 +89,36 @@ fun PracticeScreen(speaker: Speaker) {
     ) {
         ScreenHeader(
             title = "Pratik",
-            subtitle = if (stats.due > 0) "${stats.due} kalıp tekrar bekliyor" else "Tekrarların güncel, yeni kalıplarla devam",
+            subtitle = if (today.reached) "Günün hedefi tamam" else "Bugün ${today.left} kalıp kaldı",
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile("Öğrenilen", stats.learned.toString(), Modifier.weight(1f))
-            StatTile("Tekrar", stats.due.toString(), Modifier.weight(1f))
-            StatTile("Yeni", stats.fresh.toString(), Modifier.weight(1f))
+        if (today.reached) {
+            SectionCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("🏆", style = MaterialTheme.typography.displaySmall)
+                    Spacer(Modifier.width(14.dp))
+                    Column {
+                        Text("Günün kalıpları tamam!", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "${today.done} kalıp çalıştın. İstersen devam edebilirsin.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
 
-        val ratio = if (phrases.isEmpty()) 0f else stats.learned.toFloat() / phrases.size
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatTile("Bugün", "${today.done}/${today.goal}", Modifier.weight(1f))
+            StatTile("Öğrenilen", stats.learned.toString(), Modifier.weight(1f))
+            StatTile("Tekrar", stats.due.toString(), Modifier.weight(1f))
+        }
+
+        val ratio = (today.done.toFloat() / today.goal).coerceAtMost(1f)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Genel ilerleme", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Text("Günlük hedef", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 Text(
                     "%${(ratio * 100).roundToInt()}",
                     style = MaterialTheme.typography.labelLarge,
@@ -131,8 +153,7 @@ fun PracticeScreen(speaker: Speaker) {
             SectionCard {
                 Text("Ana ekrana widget ekle", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Asıl çalışma widget'tan döner: telefonu her açtığında bir kalıp görürsün, " +
-                        "cevabı tek dokunuşla açarsın.",
+                    "Telefonu her açtığında bir kalıp görürsün.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

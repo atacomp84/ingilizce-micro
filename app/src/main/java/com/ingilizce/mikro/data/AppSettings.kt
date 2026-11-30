@@ -12,6 +12,10 @@ data class Settings(
     val perDay: Int = 8,
     /** "Mute for today": no notifications before this time. */
     val pausedUntil: Long = 0L,
+    /** Cards to answer per day; the widget shows a trophy once reached. */
+    val dailyGoal: Int = 10,
+    /** 12:00 and 20:00 reminder when the daily goal is not reached yet. */
+    val goalReminder: Boolean = true,
 )
 
 object AppSettings {
@@ -27,6 +31,8 @@ object AppSettings {
             endHour = p.getInt("endHour", d.endHour),
             perDay = p.getInt("perDay", d.perDay),
             pausedUntil = p.getLong("pausedUntil", d.pausedUntil),
+            dailyGoal = p.getInt("dailyGoal", d.dailyGoal),
+            goalReminder = p.getBoolean("goalReminder", d.goalReminder),
         )
     }
 
@@ -37,6 +43,8 @@ object AppSettings {
             .putInt("endHour", s.endHour)
             .putInt("perDay", s.perDay)
             .putLong("pausedUntil", s.pausedUntil)
+            .putInt("dailyGoal", s.dailyGoal)
+            .putBoolean("goalReminder", s.goalReminder)
             .apply()
     }
 
@@ -46,3 +54,12 @@ object AppSettings {
         prefs(c).edit().putLong("lastSent", time).apply()
     }
 }
+
+/** Today's progress towards the daily goal. */
+data class DailyProgress(val done: Int, val goal: Int) {
+    val reached: Boolean get() = done >= goal
+    val left: Int get() = (goal - done).coerceAtLeast(0)
+}
+
+fun dailyProgress(c: Context): DailyProgress =
+    DailyProgress(SrsStore.todayCount(c), AppSettings.load(c).dailyGoal.coerceAtLeast(1))

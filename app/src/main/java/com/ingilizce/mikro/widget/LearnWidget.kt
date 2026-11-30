@@ -12,6 +12,8 @@ import com.ingilizce.mikro.MainActivity
 import com.ingilizce.mikro.R
 import com.ingilizce.mikro.data.PhraseRepository
 import com.ingilizce.mikro.data.SrsStore
+import com.ingilizce.mikro.data.dailyProgress
+import com.ingilizce.mikro.notify.GoalReminder
 import com.ingilizce.mikro.speech.OneShotSpeaker
 import kotlin.random.Random
 
@@ -21,6 +23,8 @@ private data class WidgetCard(
     val trToEn: Boolean,
     val revealed: Boolean,
     val shownAt: Long,
+    /** Day (yyyymmdd) the user chose "continue" after reaching the goal; hides the trophy. */
+    val continueDay: Int = 0,
 )
 
 private object WidgetStore {
@@ -34,6 +38,7 @@ private object WidgetStore {
             trToEn = p.getBoolean("trToEn", true),
             revealed = p.getBoolean("revealed", false),
             shownAt = p.getLong("shownAt", 0L),
+            continueDay = p.getInt("continueDay", 0),
         )
     }
 
@@ -43,6 +48,7 @@ private object WidgetStore {
             .putBoolean("trToEn", w.trToEn)
             .putBoolean("revealed", w.revealed)
             .putLong("shownAt", w.shownAt)
+            .putInt("continueDay", w.continueDay)
             .apply()
     }
 }
@@ -83,12 +89,17 @@ class LearnWidget : AppWidgetProvider() {
             return
         }
         when (action) {
+            ACTION_CONTINUE -> {
+                WidgetStore.save(context, w.copy(continueDay = SrsStore.today()))
+                refreshAll(context)
+            }
             ACTION_REVEAL -> {
                 WidgetStore.save(context, w.copy(revealed = true))
                 refreshAll(context)
             }
             ACTION_KNEW, ACTION_DIDNT -> {
                 if (id != null) SrsStore.answer(context, id, correct = action == ACTION_KNEW)
+                GoalReminder.onAnswered(context)
                 advance(context)
                 refreshAll(context)
             }
@@ -107,7 +118,8 @@ class LearnWidget : AppWidgetProvider() {
         private const val ACTION_KNEW = "com.ingilizce.mikro.widget.KNEW"
         private const val ACTION_DIDNT = "com.ingilizce.mikro.widget.DIDNT"
         private const val ACTION_SPEAK = "com.ingilizce.mikro.widget.SPEAK"
-        private val OWN_ACTIONS = setOf(ACTION_REVEAL, ACTION_KNEW, ACTION_DIDNT, ACTION_SPEAK)
+        private const val ACTION_CONTINUE = "com.ingilizce.mikro.widget.CONTINUE"
+        private val OWN_ACTIONS = setOf(ACTION_REVEAL, ACTION_KNEW, ACTION_DIDNT, ACTION_SPEAK, ACTION_CONTINUE)
 
         fun component(c: Context) = ComponentName(c, LearnWidget::class.java)
 
@@ -155,6 +167,7 @@ class LearnWidget : AppWidgetProvider() {
             listOf(w.copy(revealed = false), w.copy(revealed = true)).forEach { card ->
                 build(c, card).apply(c, android.widget.FrameLayout(c))
             }
+            build(c, w, forceTrophy = true).apply(c, android.widget.FrameLayout(c))
             null
         } catch (t: Throwable) {
             describe(t)
@@ -174,7 +187,7 @@ class LearnWidget : AppWidgetProvider() {
             val p = SrsStore.nextAndMark(c, PhraseRepository.all(c))
             WidgetStore.save(
                 c,
-                WidgetCard(
+                WidgetStore.load(c).copy(
                     phraseId = p?.id,
                     trToEn = Random.nextInt(3) != 0,
                     revealed = false,
@@ -193,19 +206,43 @@ class LearnWidget : AppWidgetProvider() {
             val ids = mgr.getAppWidgetIds(component(c))
             if (ids.isEmpty()) return
             var w = WidgetStore.load(c)
-            if (w.phraseId == null) {
+            // Also covers a phrase that was removed in an app update.
+            if (w.phraseId == null || PhraseRepository.byId(c, w.phraseId) == null) {
                 advance(c)
                 w = WidgetStore.load(c)
             }
             mgr.updateAppWidget(ids, build(c, w))
         }
 
-        private fun build(c: Context, w: WidgetCard): RemoteViews {
+        private fun build(c: Context, w: WidgetCard, forceTrophy: Boolean = false): RemoteViews {
             val v = RemoteViews(c.packageName, R.layout.widget_card)
             val phrases = PhraseRepository.all(c)
             val p = w.phraseId?.let { id -> phrases.firstOrNull { it.id == id } }
+            val today = dailyProgress(c)
 
             v.setOnClickPendingIntent(R.id.w_header, openApp(c))
+            v.setTextViewText(R.id.w_progress, "Bugün ${today.done}/${today.goal}")
+
+            // Daily goal reached: show the trophy until the user taps "continue".
+            if (forceTrophy || (today.reached && w.continueDay != SrsStore.today())) {
+                v.setTextViewText(R.id.w_header, "Günün hedefi")
+                v.setViewVisibility(R.id.w_done, View.VISIBLE)
+                v.setTextViewText(R.id.w_done_title, "Günün kalıpları tamam!")
+                v.setTextViewText(R.id.w_done_sub, "${today.done} kalıp çalıştın. Yarın yeni kalıplar seni bekliyor.")
+                v.setViewVisibility(R.id.w_prompt, View.GONE)
+                v.setViewVisibility(R.id.w_main, View.GONE)
+                v.setViewVisibility(R.id.w_sub, View.GONE)
+                v.setViewVisibility(R.id.w_speak, View.GONE)
+                v.setViewVisibility(R.id.w_answer_row, View.GONE)
+                v.setViewVisibility(R.id.w_reveal, View.VISIBLE)
+                v.setTextViewText(R.id.w_reveal, "Devam etmek istiyorum")
+                v.setOnClickPendingIntent(R.id.w_reveal, action(c, ACTION_CONTINUE, w.phraseId ?: "", 16))
+                v.setOnClickPendingIntent(R.id.w_done, openApp(c))
+                return v
+            }
+            v.setViewVisibility(R.id.w_done, View.GONE)
+            v.setViewVisibility(R.id.w_main, View.VISIBLE)
+            v.setTextViewText(R.id.w_reveal, "Cevabı göster")
             if (p == null) {
                 v.setTextViewText(R.id.w_header, "İngilizce Mikro")
                 v.setTextViewText(R.id.w_main, "Kalıp bulunamadı")
@@ -214,9 +251,7 @@ class LearnWidget : AppWidgetProvider() {
                 return v
             }
 
-            val stats = SrsStore.stats(c, phrases)
             v.setTextViewText(R.id.w_header, p.category)
-            v.setTextViewText(R.id.w_progress, "${stats.learned}/${phrases.size}")
 
             if (!w.revealed) {
                 v.setViewVisibility(R.id.w_prompt, View.VISIBLE)
