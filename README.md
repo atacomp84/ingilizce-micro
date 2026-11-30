@@ -1,0 +1,37 @@
+# İngilizce Mikro
+
+Günde birkaç kez **sessiz bildirim** olarak gelen, bildirimin üzerinden cevaplanan İngilizce kalıp kartları.
+Uygulamayı açmana gerek yok; işini bölmez.
+
+## Nasıl çalışır
+1. Aktif saatlerin içinde (varsayılan 09:00–22:00) belirlediğin sayıda kart gelir (varsayılan günde 8).
+2. Bildirim: **"İngilizcesi ne? – Son kısmı kaçırdım."** → `Cevabı göster`
+3. Cevap: **I missed the last part.** · 🗣 ay mist dı last part → `✓ Bildim` / `✗ Bilemedim` / `🔊 Dinle`
+4. Aralıklı tekrar: bildiğin kalıp 4 saat → 1 → 3 → 7 → 21 gün sonra tekrar gelir; bilemediğin 10 dakika sonra.
+
+İşini bölmemesi için: Rahatsız Etmeyin/Odak modu açıkken kart gelmez, kartlar ses/titreşim yapmaz,
+yeni kart eskisinin yerine geçer, Ayarlar'da **"Bugün sustur"** düğmesi var.
+
+## Yeni kalıp eklemek
+`app/src/main/assets/phrases.json` dosyasına aynı formatta satır ekle (`id` benzersiz olmalı):
+
+```json
+{"id": "u14", "english": "Can you give me an example?", "turkish": "Bir örnek verebilir misiniz?",
+ "category": "Anlamadığında", "level": 1, "pronunciation": "ken yu giv mi ın igzampıl?"}
+```
+
+`level`: 1 = kolay, 2 = orta, 3 = zor. Yeni kalıplar kolaydan zora doğru sorulur.
+
+## APK oluşturma
+**Yol A – GitHub (bilgisayara bir şey kurmadan):**
+1. github.com'da yeni bir depo aç, bu klasörün içeriğini yükle.
+2. *Actions* sekmesinde "APK oluştur" otomatik çalışır (~5 dk).
+3. Bitince çalıştırmanın altındaki **ingilizce-mikro-apk** dosyasını indir, zip'ten çıkan `.apk`'yı telefona at ve kur
+   (telefonda "bilinmeyen kaynaklardan yükleme" iznini vermen gerekir).
+
+**Yol B – Android Studio:** klasörü *Open* ile aç → *Build › Build APK(s)*.
+Çıktı: `app/build/outputs/apk/debug/app-debug.apk`
+
+## Teknik
+Kotlin · Jetpack Compose · WorkManager (15 dk'da bir kontrol) · Android TTS · internet gerekmez, veriler telefonda kalır.
+Min. Android 8.0.
