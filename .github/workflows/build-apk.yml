@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,7 +18,19 @@ jobs:
           java-version: "17"
       - name: Debug APK derle
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: APK adını düzenle
+        run: cp app/build/outputs/apk/debug/app-debug.apk ingilizce-mikro.apk
       - uses: actions/upload-artifact@v4
         with:
           name: ingilizce-mikro-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: ingilizce-mikro.apk
+      - name: Telefondan indirilebilir sürüm yayınla
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest ingilizce-mikro.apk \
+            --title "Son sürüm" \
+            --notes "Telefondan indir: ingilizce-mikro.apk dosyasına dokun ve kur." \
+            --target "$GITHUB_SHA"
