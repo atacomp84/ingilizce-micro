@@ -45,7 +45,15 @@ object PhraseRepository {
     @Volatile
     private var custom: List<Phrase>? = null
 
-    fun all(context: Context): List<Phrase> = builtIn(context) + custom(context)
+    /**
+     * Built-in phrases plus the user's own. A custom phrase that a later app update also
+     * ships as built-in is hidden, so the same phrase never shows up twice.
+     */
+    fun all(context: Context): List<Phrase> {
+        val base = builtIn(context)
+        val keys = base.mapTo(HashSet()) { normalize(it.english) }
+        return base + custom(context).filter { normalize(it.english) !in keys }
+    }
 
     fun byId(context: Context, id: String): Phrase? = all(context).firstOrNull { it.id == id }
 
