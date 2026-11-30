@@ -15,6 +15,8 @@ data class Phrase(
     val level: Int,
     val pronunciation: String,
     val custom: Boolean = false,
+    /** For pattern drills: the reusable pattern, e.g. "Can I have ___, please?". */
+    val pattern: String = "",
 )
 
 /** A phrase the user wants to add (not saved yet). */
@@ -37,6 +39,8 @@ data class BulkPreview(
 
 object PhraseRepository {
     const val DEFAULT_CATEGORY = "Benim kalıplarım"
+    const val PATTERN_CATEGORY = "Kalıp alıştırması"
+    private val TURKISH = Locale.forLanguageTag("tr")
     private const val USER_FILE = "user_phrases.json"
 
     @Volatile
@@ -153,7 +157,51 @@ object PhraseRepository {
         val text = context.applicationContext.assets.open("phrases.json")
             .bufferedReader(Charsets.UTF_8)
             .use { it.readText() }
-        return parse(text, isCustom = false).also { builtIn = it }
+        val phrases = parse(text, isCustom = false)
+        return (phrases + patternDrills(context, phrases)).also { builtIn = it }
+    }
+
+    /**
+     * Expands assets/patterns.json: every pattern x word becomes one card, e.g.
+     * "Can I have ___, please?" + "the menu" -> "Can I have the menu, please?".
+     * Sentences that already exist as normal phrases are skipped.
+     */
+    private fun patternDrills(context: Context, existing: List<Phrase>): List<Phrase> {
+        val text = try {
+            context.applicationContext.assets.open("patterns.json")
+                .bufferedReader(Charsets.UTF_8)
+                .use { it.readText() }
+        } catch (e: Exception) {
+            return emptyList()
+        }
+        val keys = existing.mapTo(HashSet()) { normalize(it.english) }
+        val result = mutableListOf<Phrase>()
+        val arr = JSONArray(text)
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val pattern = o.getString("pattern")
+            val patternTr = o.getString("turkish")
+            val patternPron = o.optString("pronunciation", "")
+            val fills = o.getJSONArray("fills")
+            for (j in 0 until fills.length()) {
+                val f = fills.getJSONObject(j)
+                val english = pattern.replace("___", f.getString("english"))
+                if (!keys.add(normalize(english))) continue
+                val turkish = patternTr.replace("___", f.getString("turkish"))
+                    .replaceFirstChar { it.titlecase(TURKISH) }
+                result += Phrase(
+                    id = "${o.getString("id")}_${j + 1}",
+                    english = english,
+                    turkish = turkish,
+                    category = PATTERN_CATEGORY,
+                    level = 2,
+                    pronunciation = if (patternPron.isBlank()) "" else
+                        patternPron.replace("___", f.optString("pronunciation", "")),
+                    pattern = pattern,
+                )
+            }
+        }
+        return result
     }
 
     private fun custom(context: Context): List<Phrase> {

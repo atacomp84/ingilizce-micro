@@ -284,6 +284,14 @@ private fun Flashcard(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
+                            if (p.pattern.isNotBlank()) {
+                                Spacer(Modifier.height(4.dp))
+                                Tag(
+                                    "Kalıp: ${p.pattern}",
+                                    MaterialTheme.colorScheme.tertiaryContainer,
+                                    MaterialTheme.colorScheme.onTertiaryContainer,
+                                )
+                            }
                         }
                         Spacer(Modifier.width(8.dp))
                         FilledTonalIconButton(

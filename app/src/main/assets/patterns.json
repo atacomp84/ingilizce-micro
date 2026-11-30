@@ -1,0 +1,357 @@
+[
+ {
+  "id": "pt01",
+  "pattern": "Can I have ___, please?",
+  "turkish": "___ alabilir miyim lütfen?",
+  "pronunciation": "ken ay hev ___, pliiz?",
+  "fills": [
+   {
+    "english": "a coffee",
+    "turkish": "bir kahve",
+    "pronunciation": "ı kofi"
+   },
+   {
+    "english": "the menu",
+    "turkish": "menüyü",
+    "pronunciation": "dı menyu"
+   },
+   {
+    "english": "the bill",
+    "turkish": "hesabı",
+    "pronunciation": "dı bil"
+   },
+   {
+    "english": "some water",
+    "turkish": "biraz su",
+    "pronunciation": "sam votır"
+   },
+   {
+    "english": "a receipt",
+    "turkish": "fiş",
+    "pronunciation": "ı risiit"
+   },
+   {
+    "english": "a bag",
+    "turkish": "bir poşet",
+    "pronunciation": "ı beg"
+   },
+   {
+    "english": "the Wi-Fi password",
+    "turkish": "Wi-Fi şifresini",
+    "pronunciation": "dı vay-fay pasvörd"
+   }
+  ]
+ },
+ {
+  "id": "pt02",
+  "pattern": "Where is the ___?",
+  "turkish": "___ nerede?",
+  "pronunciation": "ver iz dı ___?",
+  "fills": [
+   {
+    "english": "restroom",
+    "turkish": "tuvalet",
+    "pronunciation": "restruum"
+   },
+   {
+    "english": "bus stop",
+    "turkish": "otobüs durağı",
+    "pronunciation": "bas stop"
+   },
+   {
+    "english": "elevator",
+    "turkish": "asansör",
+    "pronunciation": "elıveytır"
+   },
+   {
+    "english": "reception",
+    "turkish": "resepsiyon",
+    "pronunciation": "risepşın"
+   },
+   {
+    "english": "nearest hospital",
+    "turkish": "en yakın hastane",
+    "pronunciation": "niirıst haspitıl"
+   },
+   {
+    "english": "parking lot",
+    "turkish": "otopark",
+    "pronunciation": "parking lot"
+   },
+   {
+    "english": "ticket office",
+    "turkish": "gişe",
+    "pronunciation": "tikıt ofis"
+   }
+  ]
+ },
+ {
+  "id": "pt03",
+  "pattern": "Do you have ___?",
+  "turkish": "___ var mı?",
+  "pronunciation": "du yu hev ___?",
+  "fills": [
+   {
+    "english": "a table for two",
+    "turkish": "iki kişilik masanız",
+    "pronunciation": "ı teybıl for tu"
+   },
+   {
+    "english": "any rooms available",
+    "turkish": "boş odanız",
+    "pronunciation": "eni ruumz ıveylıbıl"
+   },
+   {
+    "english": "a charger",
+    "turkish": "şarj aletiniz",
+    "pronunciation": "ı çarcır"
+   },
+   {
+    "english": "a map",
+    "turkish": "haritanız",
+    "pronunciation": "ı mep"
+   },
+   {
+    "english": "anything cheaper",
+    "turkish": "daha ucuz bir şey",
+    "pronunciation": "enising çiipır"
+   },
+   {
+    "english": "this in black",
+    "turkish": "bunun siyahı",
+    "pronunciation": "dis in blek"
+   }
+  ]
+ },
+ {
+  "id": "pt04",
+  "pattern": "How much is ___?",
+  "turkish": "___ ne kadar?",
+  "pronunciation": "hav maç iz ___?",
+  "fills": [
+   {
+    "english": "the room",
+    "turkish": "oda",
+    "pronunciation": "dı ruum"
+   },
+   {
+    "english": "one night",
+    "turkish": "bir gece",
+    "pronunciation": "van nayt"
+   },
+   {
+    "english": "this jacket",
+    "turkish": "bu ceket",
+    "pronunciation": "dis cekıt"
+   },
+   {
+    "english": "the entrance fee",
+    "turkish": "giriş ücreti",
+    "pronunciation": "di entrıns fii"
+   },
+   {
+    "english": "the taxi to the airport",
+    "turkish": "havalimanına taksi",
+    "pronunciation": "dı teksi tu di erport"
+   }
+  ]
+ },
+ {
+  "id": "pt05",
+  "pattern": "I'd like ___, please.",
+  "turkish": "___ istiyorum lütfen.",
+  "pronunciation": "ayd layk ___, pliiz",
+  "fills": [
+   {
+    "english": "a glass of water",
+    "turkish": "bir bardak su",
+    "pronunciation": "ı glas ov votır"
+   },
+   {
+    "english": "a single room",
+    "turkish": "tek kişilik bir oda",
+    "pronunciation": "ı singıl ruum"
+   },
+   {
+    "english": "the chicken",
+    "turkish": "tavuğu",
+    "pronunciation": "dı çikın"
+   },
+   {
+    "english": "a return ticket",
+    "turkish": "gidiş-dönüş bilet",
+    "pronunciation": "ı ritörn tikıt"
+   },
+   {
+    "english": "some more time",
+    "turkish": "biraz daha zaman",
+    "pronunciation": "sam mor taym"
+   }
+  ]
+ },
+ {
+  "id": "pt06",
+  "pattern": "I'd like to ___.",
+  "turkish": "___ istiyorum.",
+  "pronunciation": "ayd layk tu ___",
+  "fills": [
+   {
+    "english": "check in",
+    "turkish": "giriş yapmak",
+    "pronunciation": "çek in"
+   },
+   {
+    "english": "pay by card",
+    "turkish": "kartla ödemek",
+    "pronunciation": "pey bay kard"
+   },
+   {
+    "english": "book a table",
+    "turkish": "masa ayırtmak",
+    "pronunciation": "buk ı teybıl"
+   },
+   {
+    "english": "change my seat",
+    "turkish": "koltuğumu değiştirmek",
+    "pronunciation": "çeync may siit"
+   },
+   {
+    "english": "rent a car",
+    "turkish": "araba kiralamak",
+    "pronunciation": "rent ı kar"
+   }
+  ]
+ },
+ {
+  "id": "pt07",
+  "pattern": "Is there ___ nearby?",
+  "turkish": "Yakında ___ var mı?",
+  "pronunciation": "iz der ___ nirbay?",
+  "fills": [
+   {
+    "english": "an ATM",
+    "turkish": "bir ATM",
+    "pronunciation": "ın ey-ti-em"
+   },
+   {
+    "english": "a pharmacy",
+    "turkish": "bir eczane",
+    "pronunciation": "ı farmısi"
+   },
+   {
+    "english": "a good restaurant",
+    "turkish": "iyi bir restoran",
+    "pronunciation": "ı gud restoront"
+   },
+   {
+    "english": "a bus stop",
+    "turkish": "bir otobüs durağı",
+    "pronunciation": "ı bas stop"
+   },
+   {
+    "english": "a hospital",
+    "turkish": "bir hastane",
+    "pronunciation": "ı haspitıl"
+   }
+  ]
+ },
+ {
+  "id": "pt08",
+  "pattern": "Where can I buy ___?",
+  "turkish": "___ nereden alabilirim?",
+  "pronunciation": "ver ken ay bay ___?",
+  "fills": [
+   {
+    "english": "a SIM card",
+    "turkish": "SIM kartı",
+    "pronunciation": "ı sim kard"
+   },
+   {
+    "english": "water",
+    "turkish": "suyu",
+    "pronunciation": "votır"
+   },
+   {
+    "english": "souvenirs",
+    "turkish": "hediyelik eşya",
+    "pronunciation": "suvıniirz"
+   },
+   {
+    "english": "a phone charger",
+    "turkish": "telefon şarj aletini",
+    "pronunciation": "ı foun çarcır"
+   },
+   {
+    "english": "sunscreen",
+    "turkish": "güneş kremini",
+    "pronunciation": "sanskriin"
+   }
+  ]
+ },
+ {
+  "id": "pt09",
+  "pattern": "I need ___.",
+  "turkish": "___ ihtiyacım var.",
+  "pronunciation": "ay niid ___",
+  "fills": [
+   {
+    "english": "a taxi",
+    "turkish": "bir taksiye",
+    "pronunciation": "ı teksi"
+   },
+   {
+    "english": "help",
+    "turkish": "yardıma",
+    "pronunciation": "help"
+   },
+   {
+    "english": "more time",
+    "turkish": "daha fazla zamana",
+    "pronunciation": "mor taym"
+   },
+   {
+    "english": "a bigger size",
+    "turkish": "daha büyük bir bedene",
+    "pronunciation": "ı bigır sayz"
+   },
+   {
+    "english": "a charger",
+    "turkish": "bir şarj aletine",
+    "pronunciation": "ı çarcır"
+   }
+  ]
+ },
+ {
+  "id": "pt10",
+  "pattern": "I'm looking for ___.",
+  "turkish": "___ arıyorum.",
+  "pronunciation": "aym luking for ___",
+  "fills": [
+   {
+    "english": "the metro station",
+    "turkish": "metro istasyonunu",
+    "pronunciation": "dı metrou steyşın"
+   },
+   {
+    "english": "my hotel",
+    "turkish": "otelimi",
+    "pronunciation": "may houtel"
+   },
+   {
+    "english": "a pharmacy",
+    "turkish": "bir eczane",
+    "pronunciation": "ı farmısi"
+   },
+   {
+    "english": "my friend",
+    "turkish": "arkadaşımı",
+    "pronunciation": "may frend"
+   },
+   {
+    "english": "a gift",
+    "turkish": "bir hediye",
+    "pronunciation": "ı gift"
+   }
+  ]
+ }
+]

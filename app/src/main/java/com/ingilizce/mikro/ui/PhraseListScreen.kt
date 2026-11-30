@@ -204,6 +204,13 @@ private fun PhraseRow(p: Phrase, onSpeak: () -> Unit, onDelete: (() -> Unit)?) {
                         MaterialTheme.colorScheme.primaryContainer,
                         MaterialTheme.colorScheme.onPrimaryContainer,
                     )
+                    if (p.pattern.isNotBlank()) {
+                        Tag(
+                            p.pattern,
+                            MaterialTheme.colorScheme.tertiaryContainer,
+                            MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                    }
                     if (p.custom) {
                         Tag(
                             "Senin eklediğin",

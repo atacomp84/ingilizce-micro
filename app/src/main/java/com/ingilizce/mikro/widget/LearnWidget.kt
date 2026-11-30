@@ -273,7 +273,11 @@ class LearnWidget : AppWidgetProvider() {
                 v.setViewVisibility(R.id.w_sub, View.VISIBLE)
                 v.setTextViewText(
                     R.id.w_sub,
-                    if (p.pronunciation.isBlank()) p.turkish else "${p.turkish}\n${p.pronunciation}",
+                    when {
+                        p.pattern.isNotBlank() -> "${p.turkish}\nKalıp: ${p.pattern}"
+                        p.pronunciation.isBlank() -> p.turkish
+                        else -> "${p.turkish}\n${p.pronunciation}"
+                    },
                 )
                 v.setViewVisibility(R.id.w_speak, View.VISIBLE)
                 v.setViewVisibility(R.id.w_reveal, View.GONE)
