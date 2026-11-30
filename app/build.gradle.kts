@@ -12,13 +12,30 @@ android {
         applicationId = "com.ingilizce.mikro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        // Every GitHub build gets a higher number so phones accept it as an update.
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "1.$build"
+    }
+
+    // One fixed key for every build. Android only installs an update over an existing app
+    // when both are signed with the same key; CI machines would otherwise make a new one each time.
+    signingConfigs {
+        create("shared") {
+            storeFile = file("app-signing.keystore")
+            storePassword = "ingilizcemikro"
+            keyAlias = "ingilizcemikro"
+            keyPassword = "ingilizcemikro"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("shared")
         }
     }
     compileOptions {
