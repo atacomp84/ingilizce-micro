@@ -6,6 +6,7 @@ import android.content.Intent
 import com.ingilizce.mikro.data.PhraseRepository
 import com.ingilizce.mikro.data.SrsStore
 import com.ingilizce.mikro.speech.OneShotSpeaker
+import com.ingilizce.mikro.widget.LearnWidget
 
 /** Handles the buttons on the flashcard notification. */
 class NotificationActionReceiver : BroadcastReceiver() {
@@ -17,10 +18,12 @@ class NotificationActionReceiver : BroadcastReceiver() {
             Notifier.ACTION_KNEW -> {
                 SrsStore.answer(context, id, correct = true)
                 Notifier.cancel(context)
+                LearnWidget.refreshAll(context)
             }
             Notifier.ACTION_DIDNT -> {
                 SrsStore.answer(context, id, correct = false)
                 Notifier.cancel(context)
+                LearnWidget.refreshAll(context)
             }
             Notifier.ACTION_LATER -> Notifier.cancel(context)
             Notifier.ACTION_SPEAK -> {

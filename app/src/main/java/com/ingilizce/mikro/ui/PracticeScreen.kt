@@ -1,5 +1,6 @@
 package com.ingilizce.mikro.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.ingilizce.mikro.data.PhraseRepository
 import com.ingilizce.mikro.data.SrsStore
 import com.ingilizce.mikro.speech.Speaker
+import com.ingilizce.mikro.widget.LearnWidget
 import kotlin.random.Random
 
 @Composable
@@ -43,6 +45,7 @@ fun PracticeScreen(speaker: Speaker) {
     var trToEn by remember { mutableStateOf(Random.nextInt(3) != 0) }
     var version by remember { mutableIntStateOf(0) }
     val stats = remember(version) { SrsStore.stats(context, phrases) }
+    var widgetPlaced by remember { mutableStateOf(LearnWidget.hasWidgets(context)) }
 
     fun answer(correct: Boolean) {
         current?.let { SrsStore.answer(context, it.id, correct) }
@@ -59,6 +62,31 @@ fun PracticeScreen(speaker: Speaker) {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (!widgetPlaced) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Ana ekrana widget ekle", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Asıl çalışma widget'tan döner: telefonu her açtığında bir kalıp görürsün, " +
+                            "cevabı tek dokunuşla açarsın.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Button(onClick = {
+                        val ok = LearnWidget.requestPin(context)
+                        if (ok) {
+                            widgetPlaced = true
+                        } else {
+                            Toast.makeText(
+                                context,
+                                "Ana ekranda boş bir yere basılı tut → Widget'lar → İngilizce Mikro",
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                    }) { Text("Widget'ı ekle") }
+                }
+            }
+        }
+
         Text("Bugünkü durum", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             StatChip("Öğrenilen", "${stats.learned}/${phrases.size}")
@@ -143,8 +171,8 @@ fun PracticeScreen(speaker: Speaker) {
         }
 
         Text(
-            "İpucu: Uygulamayı açmana gerek yok. Kartlar gün içinde sessiz bildirim olarak gelir; " +
-                "bildirimin üzerinden cevaplayabilirsin.",
+            "İpucu: Uygulamayı açmana gerek yok. Ana ekrandaki widget'tan çalışabilirsin; " +
+                "istersen Ayarlar'dan gün içi bildirimleri de açabilirsin.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

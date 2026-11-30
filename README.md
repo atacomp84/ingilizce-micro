@@ -1,9 +1,17 @@
 # İngilizce Mikro
 
-Günde birkaç kez **sessiz bildirim** olarak gelen, bildirimin üzerinden cevaplanan İngilizce kalıp kartları.
-Uygulamayı açmana gerek yok; işini bölmez.
+Ana ekran **widget'ından** çalışılan İngilizce kalıp kartları. Telefonu her açtığında bir kalıp görürsün,
+tek dokunuşla cevabı açar, "Bildim / Bilemedim" dersin. İstersen gün içi sessiz bildirimler de açılabilir (varsayılan kapalı).
 
-## Nasıl çalışır
+**APK (telefondan indir):** https://github.com/atacomp84/ingilizce-micro/releases/latest/download/ingilizce-mikro.apk
+
+## Widget
+Uygulamadaki **"Widget'ı ekle"** düğmesine bas ya da ana ekranda boş yere basılı tut → Widget'lar → İngilizce Mikro.
+- Soru: "İngilizcesi ne? – Son kısmı kaçırdım." → `Cevabı göster`
+- Cevap: I missed the last part. · 🗣 okunuş · 🔊 → `✗ Bilemedim` / `✓ Bildim` → sıradaki kalıp
+- Dokunulmayan kart ~1 saatte bir kendiliğinden değişir.
+
+## Bildirimler (isteğe bağlı)
 1. Aktif saatlerin içinde (varsayılan 09:00–22:00) belirlediğin sayıda kart gelir (varsayılan günde 8).
 2. Bildirim: **"İngilizcesi ne? – Son kısmı kaçırdım."** → `Cevabı göster`
 3. Cevap: **I missed the last part.** · 🗣 ay mist dı last part → `✓ Bildim` / `✗ Bilemedim` / `🔊 Dinle`

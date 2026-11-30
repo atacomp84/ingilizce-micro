@@ -1,6 +1,10 @@
 package com.ingilizce.mikro.ui
 
+import android.Manifest
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +45,22 @@ fun SettingsScreen() {
         AppSettings.save(context, n)
     }
 
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) {
+            Toast.makeText(context, "Bildirim izni verilmedi. Widget yine çalışır.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun ensurePermission(): Boolean {
+        if (Notifier.canNotify(context)) return true
+        if (Build.VERSION.SDK_INT >= 33) {
+            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            Toast.makeText(context, "Bildirimler kapalı. Telefon ayarlarından aç.", Toast.LENGTH_LONG).show()
+        }
+        return false
+    }
+
     val paused = s.pausedUntil > System.currentTimeMillis()
 
     Column(
@@ -52,13 +72,16 @@ fun SettingsScreen() {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Öğrenme bildirimleri", style = MaterialTheme.typography.titleMedium)
+                Text("Gün içi bildirimler", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Sessiz gelir: ses ve titreşim yok.",
+                    "İsteğe bağlı. Asıl çalışma widget'ta; bildirimler sessiz gelir, ses ve titreşim yok.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            Switch(checked = s.enabled, onCheckedChange = { update(s.copy(enabled = it)) })
+            Switch(checked = s.enabled, onCheckedChange = { on ->
+                update(s.copy(enabled = on))
+                if (on) ensurePermission()
+            })
         }
 
         HorizontalDivider()
@@ -113,10 +136,7 @@ fun SettingsScreen() {
         }
 
         Button(onClick = {
-            val sent = Notifier.showQuestion(context)
-            if (!sent) {
-                Toast.makeText(context, "Bildirim izni kapalı. Telefon ayarlarından aç.", Toast.LENGTH_LONG).show()
-            }
+            if (ensurePermission()) Notifier.showQuestion(context)
         }) {
             Text("Deneme kartı gönder")
         }

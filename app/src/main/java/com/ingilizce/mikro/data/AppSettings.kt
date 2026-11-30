@@ -3,7 +3,7 @@ package com.ingilizce.mikro.data
 import android.content.Context
 
 data class Settings(
-    val enabled: Boolean = true,
+    val enabled: Boolean = false,
     /** First hour notifications may arrive (0-23). */
     val startHour: Int = 9,
     /** Hour notifications stop (1-24, exclusive). */
