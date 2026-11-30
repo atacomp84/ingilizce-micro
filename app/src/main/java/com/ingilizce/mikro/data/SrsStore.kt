@@ -81,6 +81,10 @@ object SrsStore {
         return (due ?: fresh ?: soonest)?.first
     }
 
+    fun forget(c: Context, id: String) {
+        prefs(c).edit().remove(id).apply()
+    }
+
     fun markShown(c: Context, id: String) {
         prefs(c).edit().putString(KEY_LAST, id).apply()
     }

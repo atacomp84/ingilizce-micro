@@ -1,8 +1,0 @@
-<resources>
-    <color name="widget_bg">#1E2029</color>
-    <color name="widget_text">#E6E8F2</color>
-    <color name="widget_text_secondary">#A3A8BB</color>
-    <color name="widget_accent">#8FA4FF</color>
-    <color name="widget_on_accent">#101530</color>
-    <color name="widget_outline">#454A5C</color>
-</resources>

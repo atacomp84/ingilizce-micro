@@ -1,9 +1,12 @@
 <resources>
-    <color name="icon_bg">#3559E0</color>
-    <color name="widget_bg">#F7F8FD</color>
-    <color name="widget_text">#1A1C24</color>
-    <color name="widget_text_secondary">#5A5F70</color>
-    <color name="widget_accent">#3559E0</color>
-    <color name="widget_on_accent">#FFFFFF</color>
-    <color name="widget_outline">#C5CAE0</color>
+    <color name="icon_bg">#3B5BDB</color>
+    <color name="widget_grad_start">#3B5BDB</color>
+    <color name="widget_grad_end">#7048E8</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_text_secondary">#D6DBFF</color>
+    <color name="widget_chip_bg">#2EFFFFFF</color>
+    <color name="widget_btn_bg">#FFFFFF</color>
+    <color name="widget_btn_text">#3B5BDB</color>
+    <color name="widget_btn2_bg">#1FFFFFFF</color>
+    <color name="widget_btn2_stroke">#66FFFFFF</color>
 </resources>

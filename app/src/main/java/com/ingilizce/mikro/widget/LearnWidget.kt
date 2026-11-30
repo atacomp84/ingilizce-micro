@@ -154,7 +154,8 @@ class LearnWidget : AppWidgetProvider() {
             }
 
             val stats = SrsStore.stats(c, phrases)
-            v.setTextViewText(R.id.w_header, "${p.category} · ${stats.learned}/${phrases.size} öğrenildi")
+            v.setTextViewText(R.id.w_header, p.category)
+            v.setTextViewText(R.id.w_progress, "${stats.learned}/${phrases.size}")
 
             if (!w.revealed) {
                 v.setViewVisibility(R.id.w_prompt, View.VISIBLE)
@@ -165,7 +166,7 @@ class LearnWidget : AppWidgetProvider() {
                     v.setViewVisibility(R.id.w_speak, View.GONE)
                 } else {
                     v.setViewVisibility(R.id.w_sub, View.VISIBLE)
-                    v.setTextViewText(R.id.w_sub, "🗣 ${p.pronunciation}")
+                    v.setTextViewText(R.id.w_sub, p.pronunciation)
                     v.setViewVisibility(R.id.w_speak, View.VISIBLE)
                 }
                 v.setViewVisibility(R.id.w_reveal, View.VISIBLE)
@@ -174,7 +175,10 @@ class LearnWidget : AppWidgetProvider() {
                 v.setViewVisibility(R.id.w_prompt, View.GONE)
                 v.setTextViewText(R.id.w_main, p.english)
                 v.setViewVisibility(R.id.w_sub, View.VISIBLE)
-                v.setTextViewText(R.id.w_sub, "${p.turkish}\n🗣 ${p.pronunciation}")
+                v.setTextViewText(
+                    R.id.w_sub,
+                    if (p.pronunciation.isBlank()) p.turkish else "${p.turkish}\n${p.pronunciation}",
+                )
                 v.setViewVisibility(R.id.w_speak, View.VISIBLE)
                 v.setViewVisibility(R.id.w_reveal, View.GONE)
                 v.setViewVisibility(R.id.w_answer_row, View.VISIBLE)

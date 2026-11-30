@@ -13,8 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -67,79 +66,103 @@ fun SettingsScreen() {
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Gün içi bildirimler", style = MaterialTheme.typography.titleMedium)
+        ScreenHeader("Ayarlar", "Widget her zaman çalışır; bildirimler isteğe bağlı")
+
+        SectionCard {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Gün içi bildirimler", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Sessiz gelir, ses ve titreşim yok.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = s.enabled, onCheckedChange = { on ->
+                    update(s.copy(enabled = on))
+                    if (on) ensurePermission()
+                })
+            }
+        }
+
+        if (s.enabled) {
+            SectionCard {
+                Text("Zamanlama", style = MaterialTheme.typography.titleMedium)
+                SettingSlider(
+                    label = "Başlangıç",
+                    value = hh(s.startHour),
+                    sliderValue = s.startHour.toFloat(),
+                    range = 0f..23f,
+                    steps = 22,
+                ) { update(s.copy(startHour = it.roundToInt())) }
+                SettingSlider(
+                    label = "Bitiş",
+                    value = hh(s.endHour),
+                    sliderValue = s.endHour.toFloat(),
+                    range = 1f..24f,
+                    steps = 22,
+                ) { update(s.copy(endHour = it.roundToInt())) }
+                SettingSlider(
+                    label = "Günlük kart",
+                    value = "${s.perDay} kart · ~${Reminder.intervalMinutes(s)} dk arayla",
+                    sliderValue = s.perDay.toFloat(),
+                    range = 1f..20f,
+                    steps = 18,
+                ) { update(s.copy(perDay = it.roundToInt())) }
+            }
+
+            SectionCard {
+                Text("Rahatsız etmeme", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "İsteğe bağlı. Asıl çalışma widget'ta; bildirimler sessiz gelir, ses ve titreşim yok.",
+                    "Rahatsız Etmeyin / Odak modu açıkken kart gelmez. Yeni kart eskisinin yerine geçer, " +
+                        "bildirimler birikmez.",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-            Switch(checked = s.enabled, onCheckedChange = { on ->
-                update(s.copy(enabled = on))
-                if (on) ensurePermission()
-            })
-        }
-
-        HorizontalDivider()
-
-        Text("Aktif saatler: ${hh(s.startHour)} – ${hh(s.endHour)}", style = MaterialTheme.typography.titleSmall)
-        Text("Başlangıç", style = MaterialTheme.typography.labelMedium)
-        Slider(
-            value = s.startHour.toFloat(),
-            onValueChange = { update(s.copy(startHour = it.roundToInt())) },
-            valueRange = 0f..23f,
-            steps = 22,
-        )
-        Text("Bitiş", style = MaterialTheme.typography.labelMedium)
-        Slider(
-            value = s.endHour.toFloat(),
-            onValueChange = { update(s.copy(endHour = it.roundToInt())) },
-            valueRange = 1f..24f,
-            steps = 22,
-        )
-
-        Text("Günde ${s.perDay} kart", style = MaterialTheme.typography.titleSmall)
-        Slider(
-            value = s.perDay.toFloat(),
-            onValueChange = { update(s.copy(perDay = it.roundToInt())) },
-            valueRange = 1f..20f,
-            steps = 18,
-        )
-        Text(
-            "≈ her ${Reminder.intervalMinutes(s)} dakikada bir kart",
-            style = MaterialTheme.typography.bodySmall,
-        )
-
-        HorizontalDivider()
-
-        Text(
-            "İşini bölmemesi için:\n" +
-                "• Rahatsız Etmeyin / Odak modu açıkken kart gönderilmez.\n" +
-                "• Kartlar sessizdir; telefonu açtığında bildirimlerde seni bekler.\n" +
-                "• Yeni kart gelince eskisinin yerine geçer, birikme olmaz.",
-            style = MaterialTheme.typography.bodySmall,
-        )
-
-        if (paused) {
-            Text("Bugün için susturuldu.", color = MaterialTheme.colorScheme.error)
-            OutlinedButton(onClick = { update(s.copy(pausedUntil = 0L)) }) {
-                Text("Susturmayı kaldır")
-            }
-        } else {
-            OutlinedButton(onClick = { update(s.copy(pausedUntil = Reminder.endOfToday())) }) {
-                Text("🔕 Bugün sustur")
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (paused) {
+                        OutlinedButton(onClick = { update(s.copy(pausedUntil = 0L)) }) {
+                            Text("Susturmayı kaldır")
+                        }
+                    } else {
+                        OutlinedButton(onClick = { update(s.copy(pausedUntil = Reminder.endOfToday())) }) {
+                            Text("Bugün sustur")
+                        }
+                    }
+                    FilledTonalButton(onClick = {
+                        if (ensurePermission()) Notifier.showQuestion(context)
+                    }) { Text("Deneme kartı") }
+                }
+                if (paused) {
+                    Text(
+                        "Bugün için susturuldu.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
+    }
+}
 
-        Button(onClick = {
-            if (ensurePermission()) Notifier.showQuestion(context)
-        }) {
-            Text("Deneme kartı gönder")
+@Composable
+private fun SettingSlider(
+    label: String,
+    value: String,
+    sliderValue: Float,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    onChange: (Float) -> Unit,
+) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
+        Slider(value = sliderValue, onValueChange = onChange, valueRange = range, steps = steps)
     }
 }
 
