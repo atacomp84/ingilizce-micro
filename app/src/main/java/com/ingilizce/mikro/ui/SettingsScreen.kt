@@ -116,8 +116,8 @@ fun SettingsScreen() {
                 label = "Günde",
                 value = "${s.dailyGoal} kalıp",
                 sliderValue = s.dailyGoal.toFloat(),
-                range = 5f..30f,
-                steps = 4,
+                range = 5f..100f,
+                steps = 18,
             ) {
                 update(s.copy(dailyGoal = (it / 5f).roundToInt() * 5))
                 LearnWidget.refreshAll(context)
@@ -176,8 +176,8 @@ fun SettingsScreen() {
                     label = "Günlük kart",
                     value = "${s.perDay} kart · ~${Reminder.intervalMinutes(s)} dk arayla",
                     sliderValue = s.perDay.toFloat(),
-                    range = 1f..20f,
-                    steps = 18,
+                    range = 1f..50f,
+                    steps = 48,
                 ) { update(s.copy(perDay = it.roundToInt())) }
             }
 
