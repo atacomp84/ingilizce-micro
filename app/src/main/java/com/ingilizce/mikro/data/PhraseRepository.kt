@@ -73,6 +73,9 @@ object PhraseRepository {
             .replace('’', '\'')
             .replace('‘', '\'')
             .replace(Regex("[^a-z0-9']+"), " ")
+            // "Can I have a towel, please?" is the same phrase as "Can I have a towel?"
+            .replace(Regex("\\bplease\\b"), " ")
+            .replace(Regex("\\s+"), " ")
             .trim()
 
     fun isDuplicate(context: Context, english: String): Boolean {

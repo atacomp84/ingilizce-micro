@@ -2227,5 +2227,71 @@
     "pronunciation": "yor sıkses"
    }
   ]
+ },
+ {
+  "id": "pt69",
+  "pattern": "Can I order ___?",
+  "turkish": "___ sipariş edebilir miyim?",
+  "pronunciation": "ken ay ordır ___?",
+  "fills": [
+   {
+    "english": "the soup",
+    "turkish": "çorba",
+    "pronunciation": "dı suup"
+   },
+   {
+    "english": "a salad",
+    "turkish": "salata",
+    "pronunciation": "ı selıd"
+   },
+   {
+    "english": "dessert",
+    "turkish": "tatlı",
+    "pronunciation": "dizört"
+   },
+   {
+    "english": "the fish",
+    "turkish": "balık",
+    "pronunciation": "dı fiş"
+   },
+   {
+    "english": "some more drinks",
+    "turkish": "biraz daha içecek",
+    "pronunciation": "sam mor drinks"
+   }
+  ]
+ },
+ {
+  "id": "pt70",
+  "pattern": "Is there any ___ you can recommend?",
+  "turkish": "Önerebileceğiniz ___ var mı?",
+  "pronunciation": "iz der eni ___ yu ken rekımend?",
+  "fills": [
+   {
+    "english": "dish",
+    "turkish": "bir yemek",
+    "pronunciation": "diş"
+   },
+   {
+    "english": "local food",
+    "turkish": "yerel bir yemek",
+    "pronunciation": "loukıl fuud"
+   },
+   {
+    "english": "wine",
+    "turkish": "bir şarap",
+    "pronunciation": "vayn"
+   },
+   {
+    "english": "dessert",
+    "turkish": "bir tatlı",
+    "pronunciation": "dizört"
+   },
+   {
+    "english": "place nearby",
+    "turkish": "yakında bir yer",
+    "pronunciation": "pleys nirbay"
+   }
+  ]
  }
 ]
