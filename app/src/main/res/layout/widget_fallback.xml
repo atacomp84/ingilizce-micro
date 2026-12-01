@@ -3,7 +3,7 @@
     android:id="@+id/w_fallback"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
+    android:background="@drawable/widget_bg_dark"
     android:gravity="center"
     android:padding="14dp"
     android:text="İngilizce Mikro – açmak için dokun"

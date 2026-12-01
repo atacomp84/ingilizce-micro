@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.ingilizce.mikro.MainActivity
 import com.ingilizce.mikro.R
+import com.ingilizce.mikro.data.AppSettings
 import com.ingilizce.mikro.data.PhraseRepository
 import com.ingilizce.mikro.data.SrsStore
 import com.ingilizce.mikro.data.dailyProgress
@@ -214,8 +215,43 @@ class LearnWidget : AppWidgetProvider() {
             mgr.updateAppWidget(ids, build(c, w))
         }
 
+        /** Colors and backgrounds for one widget look. */
+        private class Look(
+            val bg: Int, val text: Int, val secondary: Int,
+            val primaryBtn: Int, val primaryText: Int, val secondaryBtn: Int,
+        )
+
+        private val LOOKS = listOf(
+            // Dark glass: readable on any wallpaper, calm.
+            Look(R.drawable.widget_bg_dark, 0xFFFFFFFF.toInt(), 0xFFB8BCCB.toInt(),
+                R.drawable.widget_btn_primary_dark, 0xFF0E1640.toInt(), R.drawable.widget_btn_secondary),
+            // Light glass: for light wallpapers.
+            Look(R.drawable.widget_bg_light, 0xFF15171E.toInt(), 0xFF5A5E6E.toInt(),
+                R.drawable.widget_btn_primary_light, 0xFFFFFFFF.toInt(), R.drawable.widget_btn_secondary_light),
+            // Colorful: the original indigo-violet gradient.
+            Look(R.drawable.widget_bg, 0xFFFFFFFF.toInt(), 0xFFD6DBFF.toInt(),
+                R.drawable.widget_btn_primary, 0xFF3B5BDB.toInt(), R.drawable.widget_btn_secondary),
+        )
+
+        private fun applyLook(c: Context, v: RemoteViews) {
+            val look = LOOKS.getOrElse(AppSettings.load(c).widgetTheme) { LOOKS[0] }
+            v.setInt(R.id.w_root, "setBackgroundResource", look.bg)
+            listOf(R.id.w_header, R.id.w_main, R.id.w_done_title, R.id.w_wrong).forEach {
+                v.setTextColor(it, look.text)
+            }
+            listOf(R.id.w_progress, R.id.w_prompt, R.id.w_sub, R.id.w_done_sub).forEach {
+                v.setTextColor(it, look.secondary)
+            }
+            listOf(R.id.w_reveal, R.id.w_right).forEach {
+                v.setInt(it, "setBackgroundResource", look.primaryBtn)
+                v.setTextColor(it, look.primaryText)
+            }
+            v.setInt(R.id.w_wrong, "setBackgroundResource", look.secondaryBtn)
+        }
+
         private fun build(c: Context, w: WidgetCard, forceTrophy: Boolean = false): RemoteViews {
             val v = RemoteViews(c.packageName, R.layout.widget_card)
+            applyLook(c, v)
             val phrases = PhraseRepository.all(c)
             val p = w.phraseId?.let { id -> phrases.firstOrNull { it.id == id } }
             val today = dailyProgress(c)

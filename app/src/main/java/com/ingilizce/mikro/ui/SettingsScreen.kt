@@ -75,6 +75,15 @@ fun SettingsScreen() {
 
         SectionCard {
             Text("Widget", style = MaterialTheme.typography.titleMedium)
+            Text("Görünüm", style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Koyu saydam", "Açık saydam", "Renkli").forEachIndexed { i, label ->
+                    Pill(label, s.widgetTheme == i) {
+                        update(s.copy(widgetTheme = i))
+                        LearnWidget.refreshAll(context)
+                    }
+                }
+            }
             Text(
                 if (LearnWidget.hasWidgets(context)) "Ana ekranda widget var." else "Ana ekranda henüz widget yok.",
                 style = MaterialTheme.typography.bodySmall,

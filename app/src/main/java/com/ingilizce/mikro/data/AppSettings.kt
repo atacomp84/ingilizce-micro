@@ -16,6 +16,8 @@ data class Settings(
     val dailyGoal: Int = 10,
     /** 12:00 and 20:00 reminder when the daily goal is not reached yet. */
     val goalReminder: Boolean = true,
+    /** Widget look: 0 = dark glass (default), 1 = light glass, 2 = colorful gradient. */
+    val widgetTheme: Int = 0,
 )
 
 object AppSettings {
@@ -33,6 +35,7 @@ object AppSettings {
             pausedUntil = p.getLong("pausedUntil", d.pausedUntil),
             dailyGoal = p.getInt("dailyGoal", d.dailyGoal),
             goalReminder = p.getBoolean("goalReminder", d.goalReminder),
+            widgetTheme = p.getInt("widgetTheme", d.widgetTheme),
         )
     }
 
@@ -45,6 +48,7 @@ object AppSettings {
             .putLong("pausedUntil", s.pausedUntil)
             .putInt("dailyGoal", s.dailyGoal)
             .putBoolean("goalReminder", s.goalReminder)
+            .putInt("widgetTheme", s.widgetTheme)
             .apply()
     }
 

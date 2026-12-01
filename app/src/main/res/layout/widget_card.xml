@@ -3,7 +3,7 @@
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
+    android:background="@drawable/widget_bg_dark"
     android:orientation="vertical"
     android:padding="10dp">
 
@@ -125,7 +125,11 @@
         android:gravity="center"
         android:text="Cevabı göster"
         android:textColor="@color/widget_btn_text"
-        android:textSize="13sp"
+        android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:maxLines="1"
         android:textStyle="bold" />
 
     <LinearLayout
@@ -146,7 +150,11 @@
             android:gravity="center"
             android:text="✕ Bilemedim"
             android:textColor="@color/widget_text"
-            android:textSize="13sp" />
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/w_right"
@@ -158,7 +166,11 @@
             android:gravity="center"
             android:text="✓ Bildim"
             android:textColor="@color/widget_btn_text"
-            android:textSize="13sp"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:maxLines="1"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
