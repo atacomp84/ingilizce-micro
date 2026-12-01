@@ -2,6 +2,7 @@ package com.ingilizce.mikro.data
 
 import android.content.Context
 import java.util.Calendar
+import kotlin.random.Random
 
 /** Review state of one phrase (Leitner box system). */
 data class CardState(
@@ -20,6 +21,10 @@ data class Stats(val learned: Int, val due: Int, val fresh: Int)
 object SrsStore {
     private const val PREFS = "srs"
     private const val KEY_LAST = "_last_shown"
+    private const val KEY_RECENT = "_recent"
+
+    /** How many recently shown phrases are kept out of the next picks. */
+    private const val RECENT_SIZE = 20
     private const val KEY_DAY = "_day"
     private const val KEY_DAY_COUNT = "_day_count"
     private const val MIN = 60_000L
@@ -81,31 +86,73 @@ object SrsStore {
     }
 
     /**
-     * Next phrase to ask: overdue reviews first, then new phrases (easiest first,
-     * file order), otherwise the one that will be due soonest. Avoids repeating
-     * the phrase that was shown last.
+     * Picks the next phrase so practice feels varied and focuses on weak spots:
+     * - the last [RECENT_SIZE] shown phrases are skipped, so the same cards don't keep coming back;
+     * - otherwise one group is drawn at random: phrases you got wrong 40%, new phrases 30%,
+     *   reviews that are due 20%, already learned phrases 10% (so they still show up now and then).
+     * Empty groups are skipped and the remaining chances are rescaled.
      */
-    fun pickNext(c: Context, phrases: List<Phrase>, now: Long = System.currentTimeMillis()): Phrase? {
+    fun pickNext(
+        c: Context,
+        phrases: List<Phrase>,
+        now: Long = System.currentTimeMillis(),
+        random: Random = Random.Default,
+    ): Phrase? {
         if (phrases.isEmpty()) return null
-        val lastId = prefs(c).getString(KEY_LAST, null)
-        val pool = if (phrases.size > 1) phrases.filter { it.id != lastId } else phrases
-        val withState = pool.map { it to get(c, it.id) }
-        val due = withState
-            .filter { it.second.reviews > 0 && it.second.due <= now }
-            .minByOrNull { it.second.due }
-        val fresh = withState
-            .filter { it.second.reviews == 0 }
-            .minByOrNull { it.first.level }
-        val soonest = withState.minByOrNull { it.second.due }
-        return (due ?: fresh ?: soonest)?.first
+        val recentIds = recent(c)
+        var pool = phrases.filter { it.id !in recentIds }
+        if (pool.isEmpty()) {
+            val last = prefs(c).getString(KEY_LAST, null)
+            pool = phrases.filter { it.id != last }.ifEmpty { phrases }
+        }
+        val states = pool.map { it to get(c, it.id) }
+
+        val weak = states.filter { (_, st) ->
+            st.reviews > 0 && st.box < LEARNED_BOX && (st.box == 0 || st.wrong >= 2)
+        }
+        val weakIds = weak.mapTo(HashSet()) { it.first.id }
+        val fresh = states.filter { it.second.reviews == 0 }
+        val due = states.filter { (p, st) ->
+            st.reviews > 0 && st.box in 1 until LEARNED_BOX && st.due <= now && p.id !in weakIds
+        }
+        val learned = states.filter { it.second.box >= LEARNED_BOX }
+
+        val groups = listOf(
+            Group.WEAK to weak, Group.FRESH to fresh, Group.DUE to due, Group.LEARNED to learned,
+        ).filter { it.second.isNotEmpty() }
+        if (groups.isEmpty()) return states.minByOrNull { it.second.due }?.first
+
+        var roll = random.nextInt(groups.sumOf { it.first.weight })
+        val (group, items) = groups.first { roll -= it.first.weight; roll < 0 }
+        val chosen = when (group) {
+            // Most-missed first, with a little randomness among them.
+            Group.WEAK -> items.sortedByDescending { it.second.wrong }
+                .take(maxOf(3, items.size / 2))
+                .random(random)
+            // Easiest first, in list order.
+            Group.FRESH -> items.minByOrNull { it.first.level }!!
+            Group.DUE -> items.minByOrNull { it.second.due }!!
+            Group.LEARNED -> items.random(random)
+        }
+        return chosen.first
     }
+
+    private enum class Group(val weight: Int) { WEAK(40), FRESH(30), DUE(20), LEARNED(10) }
+
+    private fun recent(c: Context): Set<String> =
+        prefs(c).getString(KEY_RECENT, "").orEmpty().split(',').filterTo(HashSet()) { it.isNotEmpty() }
 
     fun forget(c: Context, id: String) {
         prefs(c).edit().remove(id).apply()
     }
 
     fun markShown(c: Context, id: String) {
-        prefs(c).edit().putString(KEY_LAST, id).apply()
+        val list = prefs(c).getString(KEY_RECENT, "").orEmpty().split(',')
+            .filter { it.isNotEmpty() && it != id } + id
+        prefs(c).edit()
+            .putString(KEY_LAST, id)
+            .putString(KEY_RECENT, list.takeLast(RECENT_SIZE).joinToString(","))
+            .apply()
     }
 
     fun nextAndMark(c: Context, phrases: List<Phrase>): Phrase? =
