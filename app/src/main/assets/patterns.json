@@ -1348,5 +1348,884 @@
     "pronunciation": "far"
    }
   ]
+ },
+ {
+  "id": "pt41",
+  "pattern": "Can you help me ___?",
+  "turkish": "___ bana yardım edebilir misiniz?",
+  "pronunciation": "ken yu help mi ___?",
+  "fills": [
+   {
+    "english": "with my bags",
+    "turkish": "çantalarımla",
+    "pronunciation": "viz may begz"
+   },
+   {
+    "english": "find this address",
+    "turkish": "bu adresi bulmama",
+    "pronunciation": "faynd dis ıdres"
+   },
+   {
+    "english": "order",
+    "turkish": "sipariş vermeme",
+    "pronunciation": "ordır"
+   },
+   {
+    "english": "with this form",
+    "turkish": "bu formla",
+    "pronunciation": "viz dis form"
+   },
+   {
+    "english": "buy a ticket",
+    "turkish": "bilet almama",
+    "pronunciation": "bay ı tikıt"
+   }
+  ]
+ },
+ {
+  "id": "pt42",
+  "pattern": "I'm trying to ___.",
+  "turkish": "___ çalışıyorum.",
+  "pronunciation": "aym traying tu ___",
+  "fills": [
+   {
+    "english": "find the exit",
+    "turkish": "çıkışı bulmaya",
+    "pronunciation": "faynd di egzit"
+   },
+   {
+    "english": "call a taxi",
+    "turkish": "taksi çağırmaya",
+    "pronunciation": "kol ı teksi"
+   },
+   {
+    "english": "learn English",
+    "turkish": "İngilizce öğrenmeye",
+    "pronunciation": "lörn ingliş"
+   },
+   {
+    "english": "understand this",
+    "turkish": "bunu anlamaya",
+    "pronunciation": "andırstend dis"
+   },
+   {
+    "english": "get to the airport",
+    "turkish": "havalimanına gitmeye",
+    "pronunciation": "get tu di erport"
+   }
+  ]
+ },
+ {
+  "id": "pt43",
+  "pattern": "I'm not sure ___.",
+  "turkish": "___ emin değilim.",
+  "pronunciation": "aym nat şur ___",
+  "fills": [
+   {
+    "english": "about that",
+    "turkish": "bundan",
+    "pronunciation": "ıbaut det"
+   },
+   {
+    "english": "where to go",
+    "turkish": "nereye gideceğimden",
+    "pronunciation": "ver tu gou"
+   },
+   {
+    "english": "what to order",
+    "turkish": "ne sipariş edeceğimden",
+    "pronunciation": "vat tu ordır"
+   },
+   {
+    "english": "if it's open",
+    "turkish": "açık olup olmadığından",
+    "pronunciation": "if its oupın"
+   },
+   {
+    "english": "how to say it",
+    "turkish": "nasıl söyleneceğinden",
+    "pronunciation": "hav tu sey it"
+   }
+  ]
+ },
+ {
+  "id": "pt44",
+  "pattern": "Do I need ___?",
+  "turkish": "___ gerekiyor mu?",
+  "pronunciation": "du ay niid ___?",
+  "fills": [
+   {
+    "english": "a ticket",
+    "turkish": "bilet",
+    "pronunciation": "ı tikıt"
+   },
+   {
+    "english": "a visa",
+    "turkish": "vize",
+    "pronunciation": "ı viizı"
+   },
+   {
+    "english": "a reservation",
+    "turkish": "rezervasyon",
+    "pronunciation": "ı rezırveyşın"
+   },
+   {
+    "english": "to pay now",
+    "turkish": "şimdi ödemem",
+    "pronunciation": "tu pey nau"
+   },
+   {
+    "english": "to wait here",
+    "turkish": "burada beklemem",
+    "pronunciation": "tu veyt hiir"
+   }
+  ]
+ },
+ {
+  "id": "pt45",
+  "pattern": "Can we ___?",
+  "turkish": "___?",
+  "pronunciation": "ken vi ___?",
+  "fills": [
+   {
+    "english": "change tables",
+    "turkish": "masa değiştirebilir miyiz",
+    "pronunciation": "çeync teybılz"
+   },
+   {
+    "english": "pay separately",
+    "turkish": "ayrı ayrı ödeyebilir miyiz",
+    "pronunciation": "pey sepırıtli"
+   },
+   {
+    "english": "leave our bags here",
+    "turkish": "çantalarımızı burada bırakabilir miyiz",
+    "pronunciation": "liiv aur begz hiir"
+   },
+   {
+    "english": "meet at six",
+    "turkish": "altıda buluşabilir miyiz",
+    "pronunciation": "miit et siks"
+   },
+   {
+    "english": "get a bigger table",
+    "turkish": "daha büyük bir masa alabilir miyiz",
+    "pronunciation": "get ı bigır teybıl"
+   }
+  ]
+ },
+ {
+  "id": "pt46",
+  "pattern": "Where can I ___?",
+  "turkish": "___?",
+  "pronunciation": "ver ken ay ___?",
+  "fills": [
+   {
+    "english": "get a taxi",
+    "turkish": "nereden taksi bulabilirim",
+    "pronunciation": "get ı teksi"
+   },
+   {
+    "english": "find a pharmacy",
+    "turkish": "nerede eczane bulabilirim",
+    "pronunciation": "faynd ı farmısi"
+   },
+   {
+    "english": "charge my phone",
+    "turkish": "telefonumu nerede şarj edebilirim",
+    "pronunciation": "çarc may foun"
+   },
+   {
+    "english": "change money",
+    "turkish": "nerede para bozdurabilirim",
+    "pronunciation": "çeync mani"
+   },
+   {
+    "english": "wash my hands",
+    "turkish": "ellerimi nerede yıkayabilirim",
+    "pronunciation": "voş may hendz"
+   }
+  ]
+ },
+ {
+  "id": "pt47",
+  "pattern": "What's the best way to ___?",
+  "turkish": "___ en iyi yol ne?",
+  "pronunciation": "vats dı best vey tu ___?",
+  "fills": [
+   {
+    "english": "get to the center",
+    "turkish": "merkeze gitmenin",
+    "pronunciation": "get tu dı sentır"
+   },
+   {
+    "english": "see the city",
+    "turkish": "şehri gezmenin",
+    "pronunciation": "sii dı siti"
+   },
+   {
+    "english": "get to the airport",
+    "turkish": "havalimanına gitmenin",
+    "pronunciation": "get tu di erport"
+   },
+   {
+    "english": "learn English",
+    "turkish": "İngilizce öğrenmenin",
+    "pronunciation": "lörn ingliş"
+   }
+  ]
+ },
+ {
+  "id": "pt48",
+  "pattern": "Is there any ___?",
+  "turkish": "Hiç ___ var mı?",
+  "pronunciation": "iz der eni ___?",
+  "fills": [
+   {
+    "english": "milk",
+    "turkish": "süt",
+    "pronunciation": "milk"
+   },
+   {
+    "english": "parking",
+    "turkish": "park yeri",
+    "pronunciation": "parking"
+   },
+   {
+    "english": "space",
+    "turkish": "yer",
+    "pronunciation": "speys"
+   },
+   {
+    "english": "news",
+    "turkish": "haber",
+    "pronunciation": "nyuz"
+   },
+   {
+    "english": "discount",
+    "turkish": "indirim",
+    "pronunciation": "diskaunt"
+   }
+  ]
+ },
+ {
+  "id": "pt49",
+  "pattern": "I'll ___.",
+  "turkish": "___.",
+  "pronunciation": "ayl ___",
+  "fills": [
+   {
+    "english": "call you later",
+    "turkish": "seni sonra ararım",
+    "pronunciation": "kol yu leytır"
+   },
+   {
+    "english": "be there in ten minutes",
+    "turkish": "on dakikaya oradayım",
+    "pronunciation": "bi der in ten minıts"
+   },
+   {
+    "english": "think about it",
+    "turkish": "düşüneceğim",
+    "pronunciation": "sink ıbaut it"
+   },
+   {
+    "english": "wait here",
+    "turkish": "burada beklerim",
+    "pronunciation": "veyt hiir"
+   },
+   {
+    "english": "pay by card",
+    "turkish": "kartla öderim",
+    "pronunciation": "pey bay kard"
+   }
+  ]
+ },
+ {
+  "id": "pt50",
+  "pattern": "I've just ___.",
+  "turkish": "___.",
+  "pronunciation": "ayv cast ___",
+  "fills": [
+   {
+    "english": "arrived",
+    "turkish": "yeni geldim",
+    "pronunciation": "ırayvd"
+   },
+   {
+    "english": "finished",
+    "turkish": "az önce bitirdim",
+    "pronunciation": "finişt"
+   },
+   {
+    "english": "woken up",
+    "turkish": "yeni uyandım",
+    "pronunciation": "woukın ap"
+   },
+   {
+    "english": "sent it",
+    "turkish": "az önce gönderdim",
+    "pronunciation": "sent it"
+   },
+   {
+    "english": "ordered",
+    "turkish": "az önce sipariş verdim",
+    "pronunciation": "ordırd"
+   }
+  ]
+ },
+ {
+  "id": "pt51",
+  "pattern": "I used to ___.",
+  "turkish": "Eskiden ___.",
+  "pronunciation": "ay yuust tu ___",
+  "fills": [
+   {
+    "english": "live here",
+    "turkish": "burada yaşardım",
+    "pronunciation": "liv hiir"
+   },
+   {
+    "english": "work in a bank",
+    "turkish": "bir bankada çalışırdım",
+    "pronunciation": "vörk in ı benk"
+   },
+   {
+    "english": "play football",
+    "turkish": "futbol oynardım",
+    "pronunciation": "pley futbol"
+   },
+   {
+    "english": "smoke",
+    "turkish": "sigara içerdim",
+    "pronunciation": "smouk"
+   }
+  ]
+ },
+ {
+  "id": "pt52",
+  "pattern": "It depends on ___.",
+  "turkish": "___ bağlı.",
+  "pronunciation": "it dipendz on ___",
+  "fills": [
+   {
+    "english": "the weather",
+    "turkish": "havaya",
+    "pronunciation": "dı vedır"
+   },
+   {
+    "english": "the price",
+    "turkish": "fiyata",
+    "pronunciation": "dı prays"
+   },
+   {
+    "english": "the traffic",
+    "turkish": "trafiğe",
+    "pronunciation": "dı trefik"
+   },
+   {
+    "english": "you",
+    "turkish": "sana",
+    "pronunciation": "yu"
+   },
+   {
+    "english": "the time",
+    "turkish": "saate",
+    "pronunciation": "dı taym"
+   }
+  ]
+ },
+ {
+  "id": "pt53",
+  "pattern": "I'm interested in ___.",
+  "turkish": "___ ilgileniyorum.",
+  "pronunciation": "aym intrıstıd in ___",
+  "fills": [
+   {
+    "english": "this tour",
+    "turkish": "bu turla",
+    "pronunciation": "dis tur"
+   },
+   {
+    "english": "history",
+    "turkish": "tarihle",
+    "pronunciation": "histıri"
+   },
+   {
+    "english": "art",
+    "turkish": "sanatla",
+    "pronunciation": "art"
+   },
+   {
+    "english": "this job",
+    "turkish": "bu işle",
+    "pronunciation": "dis cob"
+   },
+   {
+    "english": "the offer",
+    "turkish": "teklifle",
+    "pronunciation": "di ofır"
+   }
+  ]
+ },
+ {
+  "id": "pt54",
+  "pattern": "I'm afraid ___.",
+  "turkish": "Maalesef ___.",
+  "pronunciation": "aym ıfreyd ___",
+  "fills": [
+   {
+    "english": "I can't come",
+    "turkish": "gelemiyorum",
+    "pronunciation": "ay kent kam"
+   },
+   {
+    "english": "it's closed",
+    "turkish": "kapalı",
+    "pronunciation": "its klouzd"
+   },
+   {
+    "english": "I don't know",
+    "turkish": "bilmiyorum",
+    "pronunciation": "ay dont nou"
+   },
+   {
+    "english": "we're full",
+    "turkish": "doluyuz",
+    "pronunciation": "vir ful"
+   },
+   {
+    "english": "that's not possible",
+    "turkish": "bu mümkün değil",
+    "pronunciation": "dets nat pasıbıl"
+   }
+  ]
+ },
+ {
+  "id": "pt55",
+  "pattern": "It looks ___.",
+  "turkish": "___ görünüyor.",
+  "pronunciation": "it luks ___",
+  "fills": [
+   {
+    "english": "good",
+    "turkish": "iyi",
+    "pronunciation": "gud"
+   },
+   {
+    "english": "delicious",
+    "turkish": "lezzetli",
+    "pronunciation": "dilişıs"
+   },
+   {
+    "english": "expensive",
+    "turkish": "pahalı",
+    "pronunciation": "ikspensiv"
+   },
+   {
+    "english": "difficult",
+    "turkish": "zor",
+    "pronunciation": "difikılt"
+   },
+   {
+    "english": "great on you",
+    "turkish": "sende harika",
+    "pronunciation": "greyt on yu"
+   }
+  ]
+ },
+ {
+  "id": "pt56",
+  "pattern": "This is my first time in ___.",
+  "turkish": "___ ilk kez geliyorum.",
+  "pronunciation": "dis iz may först taym in ___",
+  "fills": [
+   {
+    "english": "London",
+    "turkish": "Londra'ya",
+    "pronunciation": "landın"
+   },
+   {
+    "english": "Europe",
+    "turkish": "Avrupa'ya",
+    "pronunciation": "yurıp"
+   },
+   {
+    "english": "this city",
+    "turkish": "bu şehre",
+    "pronunciation": "dis siti"
+   },
+   {
+    "english": "New York",
+    "turkish": "New York'a",
+    "pronunciation": "nyu york"
+   }
+  ]
+ },
+ {
+  "id": "pt57",
+  "pattern": "Can I get ___?",
+  "turkish": "___ alabilir miyim?",
+  "pronunciation": "ken ay get ___?",
+  "fills": [
+   {
+    "english": "a refund",
+    "turkish": "para iadesi",
+    "pronunciation": "ı rifand"
+   },
+   {
+    "english": "a discount",
+    "turkish": "indirim",
+    "pronunciation": "ı diskaunt"
+   },
+   {
+    "english": "a bigger one",
+    "turkish": "daha büyüğünü",
+    "pronunciation": "ı bigır van"
+   },
+   {
+    "english": "this to go",
+    "turkish": "bunu paket",
+    "pronunciation": "dis tu gou"
+   },
+   {
+    "english": "a glass of wine",
+    "turkish": "bir kadeh şarap",
+    "pronunciation": "ı glas ov vayn"
+   }
+  ]
+ },
+ {
+  "id": "pt58",
+  "pattern": "Could I ___?",
+  "turkish": "___?",
+  "pronunciation": "kud ay ___?",
+  "fills": [
+   {
+    "english": "try it",
+    "turkish": "deneyebilir miyim",
+    "pronunciation": "tray it"
+   },
+   {
+    "english": "see the room",
+    "turkish": "odayı görebilir miyim",
+    "pronunciation": "sii dı ruum"
+   },
+   {
+    "english": "borrow your pen",
+    "turkish": "kaleminizi ödünç alabilir miyim",
+    "pronunciation": "barou yor pen"
+   },
+   {
+    "english": "change my order",
+    "turkish": "siparişimi değiştirebilir miyim",
+    "pronunciation": "çeync may ordır"
+   },
+   {
+    "english": "have a look",
+    "turkish": "bir bakabilir miyim",
+    "pronunciation": "hev ı luk"
+   }
+  ]
+ },
+ {
+  "id": "pt59",
+  "pattern": "Would you mind ___?",
+  "turkish": "___ mümkün mü?",
+  "pronunciation": "vud yu maynd ___?",
+  "fills": [
+   {
+    "english": "waiting a minute",
+    "turkish": "bir dakika beklemeniz",
+    "pronunciation": "veyting ı minıt"
+   },
+   {
+    "english": "closing the door",
+    "turkish": "kapıyı kapatmanız",
+    "pronunciation": "klouzing dı dor"
+   },
+   {
+    "english": "taking our photo",
+    "turkish": "fotoğrafımızı çekmeniz",
+    "pronunciation": "teyking aur foutou"
+   },
+   {
+    "english": "speaking slowly",
+    "turkish": "yavaş konuşmanız",
+    "pronunciation": "spiiking slouli"
+   },
+   {
+    "english": "moving a little",
+    "turkish": "biraz kaymanız",
+    "pronunciation": "muving ı lıtıl"
+   }
+  ]
+ },
+ {
+  "id": "pt60",
+  "pattern": "I'm good at ___.",
+  "turkish": "___ iyiyim.",
+  "pronunciation": "aym gud et ___",
+  "fills": [
+   {
+    "english": "cooking",
+    "turkish": "yemek yapmakta",
+    "pronunciation": "kuking"
+   },
+   {
+    "english": "math",
+    "turkish": "matematikte",
+    "pronunciation": "mes"
+   },
+   {
+    "english": "swimming",
+    "turkish": "yüzmede",
+    "pronunciation": "svimming"
+   },
+   {
+    "english": "sales",
+    "turkish": "satışta",
+    "pronunciation": "seylz"
+   }
+  ]
+ },
+ {
+  "id": "pt61",
+  "pattern": "I'm not good at ___.",
+  "turkish": "___ iyi değilim.",
+  "pronunciation": "aym nat gud et ___",
+  "fills": [
+   {
+    "english": "English",
+    "turkish": "İngilizcede",
+    "pronunciation": "ingliş"
+   },
+   {
+    "english": "remembering names",
+    "turkish": "isimleri hatırlamakta",
+    "pronunciation": "rimembıring neymz"
+   },
+   {
+    "english": "dancing",
+    "turkish": "dansta",
+    "pronunciation": "densing"
+   },
+   {
+    "english": "waiting",
+    "turkish": "beklemekte",
+    "pronunciation": "veyting"
+   }
+  ]
+ },
+ {
+  "id": "pt62",
+  "pattern": "What's your ___?",
+  "turkish": "___ ne?",
+  "pronunciation": "vats yor ___?",
+  "fills": [
+   {
+    "english": "name",
+    "turkish": "adınız",
+    "pronunciation": "neym"
+   },
+   {
+    "english": "phone number",
+    "turkish": "telefon numaranız",
+    "pronunciation": "foun nambır"
+   },
+   {
+    "english": "email address",
+    "turkish": "e-posta adresiniz",
+    "pronunciation": "iimeyl ıdres"
+   },
+   {
+    "english": "room number",
+    "turkish": "oda numaranız",
+    "pronunciation": "ruum nambır"
+   },
+   {
+    "english": "favorite food",
+    "turkish": "en sevdiğiniz yemek",
+    "pronunciation": "feyvırıt fuud"
+   }
+  ]
+ },
+ {
+  "id": "pt63",
+  "pattern": "Let me ___.",
+  "turkish": "___.",
+  "pronunciation": "let mi ___",
+  "fills": [
+   {
+    "english": "check",
+    "turkish": "bir bakayım",
+    "pronunciation": "çek"
+   },
+   {
+    "english": "think",
+    "turkish": "bir düşüneyim",
+    "pronunciation": "sink"
+   },
+   {
+    "english": "help you",
+    "turkish": "size yardım edeyim",
+    "pronunciation": "help yu"
+   },
+   {
+    "english": "pay",
+    "turkish": "ben ödeyeyim",
+    "pronunciation": "pey"
+   },
+   {
+    "english": "know",
+    "turkish": "bana haber ver",
+    "pronunciation": "nou"
+   }
+  ]
+ },
+ {
+  "id": "pt64",
+  "pattern": "Don't forget to ___.",
+  "turkish": "___ unutma.",
+  "pronunciation": "dont fırget tu ___",
+  "fills": [
+   {
+    "english": "call me",
+    "turkish": "beni aramayı",
+    "pronunciation": "kol mi"
+   },
+   {
+    "english": "take your passport",
+    "turkish": "pasaportunu almayı",
+    "pronunciation": "teyk yor pasport"
+   },
+   {
+    "english": "lock the door",
+    "turkish": "kapıyı kilitlemeyi",
+    "pronunciation": "lak dı dor"
+   },
+   {
+    "english": "drink water",
+    "turkish": "su içmeyi",
+    "pronunciation": "drink votır"
+   }
+  ]
+ },
+ {
+  "id": "pt65",
+  "pattern": "I'd rather ___.",
+  "turkish": "___ tercih ederim.",
+  "pronunciation": "ayd radır ___",
+  "fills": [
+   {
+    "english": "walk",
+    "turkish": "yürümeyi",
+    "pronunciation": "vok"
+   },
+   {
+    "english": "stay here",
+    "turkish": "burada kalmayı",
+    "pronunciation": "stey hiir"
+   },
+   {
+    "english": "sit outside",
+    "turkish": "dışarıda oturmayı",
+    "pronunciation": "sit autsayd"
+   },
+   {
+    "english": "pay by card",
+    "turkish": "kartla ödemeyi",
+    "pronunciation": "pey bay kard"
+   },
+   {
+    "english": "take a taxi",
+    "turkish": "taksiye binmeyi",
+    "pronunciation": "teyk ı teksi"
+   }
+  ]
+ },
+ {
+  "id": "pt66",
+  "pattern": "Please don't ___.",
+  "turkish": "Lütfen ___.",
+  "pronunciation": "pliiz dont ___",
+  "fills": [
+   {
+    "english": "worry",
+    "turkish": "endişelenmeyin",
+    "pronunciation": "vari"
+   },
+   {
+    "english": "be late",
+    "turkish": "geç kalmayın",
+    "pronunciation": "bi leyt"
+   },
+   {
+    "english": "smoke here",
+    "turkish": "burada sigara içmeyin",
+    "pronunciation": "smouk hiir"
+   },
+   {
+    "english": "touch that",
+    "turkish": "ona dokunmayın",
+    "pronunciation": "taç det"
+   }
+  ]
+ },
+ {
+  "id": "pt67",
+  "pattern": "Sorry for ___.",
+  "turkish": "___ için özür dilerim.",
+  "pronunciation": "sori for ___",
+  "fills": [
+   {
+    "english": "the delay",
+    "turkish": "gecikme",
+    "pronunciation": "dı dilei"
+   },
+   {
+    "english": "the noise",
+    "turkish": "gürültü",
+    "pronunciation": "dı noyz"
+   },
+   {
+    "english": "being late",
+    "turkish": "geç kaldığım",
+    "pronunciation": "biing leyt"
+   },
+   {
+    "english": "the trouble",
+    "turkish": "verdiğim rahatsızlık",
+    "pronunciation": "dı trabıl"
+   }
+  ]
+ },
+ {
+  "id": "pt68",
+  "pattern": "Congratulations on ___!",
+  "turkish": "___ tebrikler!",
+  "pronunciation": "kıngreçuleyşınz on ___!",
+  "fills": [
+   {
+    "english": "your new job",
+    "turkish": "yeni işin için",
+    "pronunciation": "yor nyu cob"
+   },
+   {
+    "english": "your wedding",
+    "turkish": "düğününüz için",
+    "pronunciation": "yor veding"
+   },
+   {
+    "english": "the baby",
+    "turkish": "bebek için",
+    "pronunciation": "dı beybi"
+   },
+   {
+    "english": "your success",
+    "turkish": "başarın için",
+    "pronunciation": "yor sıkses"
+   }
+  ]
  }
 ]

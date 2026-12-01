@@ -121,6 +121,7 @@ object Notifier {
         val i = Intent(c, NotificationActionReceiver::class.java)
             .setAction(action)
             .putExtra(EXTRA_ID, id)
+            .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         return PendingIntent.getBroadcast(
             c, requestCode, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )

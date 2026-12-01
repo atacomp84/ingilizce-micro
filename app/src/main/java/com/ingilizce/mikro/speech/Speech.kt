@@ -70,6 +70,6 @@ object OneShotSpeaker {
             }
         }
         // Broadcast receivers get ~10 s; never hold on longer than that.
-        handler.postDelayed({ finish() }, 9_000)
+        handler.postDelayed({ finish() }, 5_000)
     }
 }

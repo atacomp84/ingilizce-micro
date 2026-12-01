@@ -293,7 +293,12 @@ class LearnWidget : AppWidgetProvider() {
         }
 
         private fun action(c: Context, action: String, id: String, requestCode: Int): PendingIntent {
-            val i = Intent(c, LearnWidget::class.java).setAction(action).putExtra(EXTRA_ID, id)
+            // FLAG_RECEIVER_FOREGROUND: deliver taps right away even when the app is in the
+            // background. Without it some phones queue the tap until the app is opened again.
+            val i = Intent(c, LearnWidget::class.java)
+                .setAction(action)
+                .putExtra(EXTRA_ID, id)
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
             return PendingIntent.getBroadcast(
                 c, requestCode, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
