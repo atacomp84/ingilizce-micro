@@ -53,13 +53,30 @@ object PhraseRepository {
      * Built-in phrases plus the user's own. A custom phrase that a later app update also
      * ships as built-in is hidden, so the same phrase never shows up twice.
      */
-    fun all(context: Context): List<Phrase> {
-        val base = builtIn(context)
-        val keys = base.mapTo(HashSet()) { normalize(it.english) }
-        return base + custom(context).filter { normalize(it.english) !in keys }
-    }
+    fun all(context: Context): List<Phrase> = index(context).list
 
-    fun byId(context: Context, id: String): Phrase? = all(context).firstOrNull { it.id == id }
+    fun byId(context: Context, id: String): Phrase? = index(context).byId[id]
+
+    /** Comparison keys of every phrase, for duplicate checks. */
+    private fun keys(context: Context): Set<String> = index(context).keys
+
+    /** Everything derived from the phrase list, computed once and reused (the list has ~1000 items). */
+    private class Index(val list: List<Phrase>, val byId: Map<String, Phrase>, val keys: Set<String>)
+
+    @Volatile
+    private var cachedIndex: Index? = null
+
+    private fun index(context: Context): Index {
+        cachedIndex?.let { return it }
+        synchronized(this) {
+            cachedIndex?.let { return it }
+            val base = builtIn(context)
+            val keys = base.mapTo(HashSet()) { normalize(it.english) }
+            val extra = custom(context).filter { keys.add(normalize(it.english)) }
+            val list = base + extra
+            return Index(list, list.associateBy { it.id }, keys).also { cachedIndex = it }
+        }
+    }
 
     // ---------------------------------------------------------------- duplicates
 
@@ -68,26 +85,30 @@ object PhraseRepository {
      * so "What does this word mean?" and "what does this word mean" count as the same phrase.
      * Locale.ROOT matters: with a Turkish locale "I" would lowercase to "ı".
      */
+    private val NON_WORD = Regex("[^a-z0-9']+")
+    private val PLEASE = Regex("\\bplease\\b")
+    private val SPACES = Regex("\\s+")
+
     fun normalize(text: String): String =
         text.lowercase(Locale.ROOT)
             .replace('’', '\'')
             .replace('‘', '\'')
-            .replace(Regex("[^a-z0-9']+"), " ")
+            .replace(NON_WORD, " ")
             // "Can I have a towel, please?" is the same phrase as "Can I have a towel?"
-            .replace(Regex("\\bplease\\b"), " ")
-            .replace(Regex("\\s+"), " ")
+            .replace(PLEASE, " ")
+            .replace(SPACES, " ")
             .trim()
 
     fun isDuplicate(context: Context, english: String): Boolean {
         val key = normalize(english)
-        return key.isNotEmpty() && all(context).any { normalize(it.english) == key }
+        return key.isNotEmpty() && key in keys(context)
     }
 
     // ---------------------------------------------------------------- adding / deleting
 
     /** Saves new phrases, silently skipping any whose English text already exists. */
     fun addAll(context: Context, items: List<NewPhrase>): AddResult = synchronized(this) {
-        val keys = all(context).map { normalize(it.english) }.toMutableSet()
+        val keys = keys(context).toMutableSet()
         val updated = custom(context).toMutableList()
         val base = System.currentTimeMillis()
         var added = 0
@@ -128,7 +149,7 @@ object PhraseRepository {
     private val LIST_PREFIX = Regex("^(?:\\d+[.)]\\s*|[•*·-]\\s+)")
 
     fun parseBulk(context: Context, text: String): BulkPreview {
-        val keys = all(context).map { normalize(it.english) }.toMutableSet()
+        val keys = keys(context).toMutableSet()
         val fresh = mutableListOf<NewPhrase>()
         val duplicates = mutableListOf<String>()
         val invalid = mutableListOf<String>()
@@ -233,6 +254,7 @@ object PhraseRepository {
         }
         File(context.applicationContext.filesDir, USER_FILE).writeText(arr.toString(2), Charsets.UTF_8)
         custom = list
+        cachedIndex = null
     }
 
     private fun parse(text: String, isCustom: Boolean): List<Phrase> {

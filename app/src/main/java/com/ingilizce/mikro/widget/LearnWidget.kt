@@ -3,6 +3,7 @@ package com.ingilizce.mikro.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -16,6 +17,7 @@ import com.ingilizce.mikro.data.SrsStore
 import com.ingilizce.mikro.data.dailyProgress
 import com.ingilizce.mikro.notify.GoalReminder
 import com.ingilizce.mikro.speech.OneShotSpeaker
+import java.util.concurrent.Executors
 import kotlin.random.Random
 
 /** What the home-screen card is currently showing (shared by all widget instances). */
@@ -43,6 +45,15 @@ private object WidgetStore {
         )
     }
 
+    /** True if this card was already answered in the last 3 seconds (double tap). */
+    fun isDoubleTap(c: Context, id: String): Boolean {
+        val p = prefs(c)
+        val now = System.currentTimeMillis()
+        val repeat = p.getString("answeredId", null) == id && now - p.getLong("answeredAt", 0L) < 3_000
+        if (!repeat) p.edit().putString("answeredId", id).putLong("answeredAt", now).apply()
+        return repeat
+    }
+
     fun save(c: Context, w: WidgetCard) {
         prefs(c).edit()
             .putString("id", w.phraseId)
@@ -61,7 +72,7 @@ private object WidgetStore {
 class LearnWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
-        guarded(context) { update(context) }
+        runInBackground(context) { update(context) }
     }
 
     private fun update(context: Context) {
@@ -71,45 +82,43 @@ class LearnWidget : AppWidgetProvider() {
         if (w.phraseId == null || PhraseRepository.byId(context, w.phraseId) == null || stale) {
             advance(context)
         }
-        refreshAll(context)
+        redraw(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         val action = intent.action ?: return
         if (action !in OWN_ACTIONS) return
-        guarded(context) { handle(context, intent, action) }
-    }
-
-    private fun handle(context: Context, intent: Intent, action: String) {
-        val w = WidgetStore.load(context)
-        val id = intent.getStringExtra(EXTRA_ID)
-        // Ignore taps on a card that has already been replaced (e.g. double tap).
-        if (id != w.phraseId) {
-            refreshAll(context)
+        if (action == ACTION_SPEAK) {
+            // Speak without holding the broadcast: other taps (and other apps) must not wait for audio.
+            val phrase = intent.getStringExtra(EXTRA_ID)?.let { PhraseRepository.byId(context, it) } ?: return
+            OneShotSpeaker.speak(context.applicationContext, phrase.english) {}
             return
         }
+        runInBackground(context) { handle(context, intent, action) }
+    }
+
+    /**
+     * Handles a tap on the card the user actually saw (the id in the tap), even if the stored
+     * card changed in the meantime, so a tap is never silently ignored.
+     */
+    private fun handle(context: Context, intent: Intent, action: String) {
+        val w = WidgetStore.load(context)
+        val tapped = intent.getStringExtra(EXTRA_ID)?.let { PhraseRepository.byId(context, it) }
         when (action) {
-            ACTION_CONTINUE -> {
-                WidgetStore.save(context, w.copy(continueDay = SrsStore.today()))
-                refreshAll(context)
-            }
-            ACTION_REVEAL -> {
-                WidgetStore.save(context, w.copy(revealed = true))
-                refreshAll(context)
+            ACTION_CONTINUE -> WidgetStore.save(context, w.copy(continueDay = SrsStore.today()))
+            ACTION_REVEAL -> if (tapped != null) {
+                WidgetStore.save(context, w.copy(phraseId = tapped.id, revealed = true))
             }
             ACTION_KNEW, ACTION_DIDNT -> {
-                if (id != null) SrsStore.answer(context, id, correct = action == ACTION_KNEW)
-                GoalReminder.onAnswered(context)
-                advance(context)
-                refreshAll(context)
-            }
-            ACTION_SPEAK -> {
-                val phrase = id?.let { PhraseRepository.byId(context, it) } ?: return
-                val pending = goAsync()
-                OneShotSpeaker.speak(context, phrase.english) { pending.finish() }
+                if (tapped != null && !WidgetStore.isDoubleTap(context, tapped.id)) {
+                    SrsStore.answer(context, tapped.id, correct = action == ACTION_KNEW)
+                    GoalReminder.onAnswered(context)
+                    advance(context)
+                }
             }
         }
+        redraw(context)
     }
 
     companion object {
@@ -123,6 +132,21 @@ class LearnWidget : AppWidgetProvider() {
         private val OWN_ACTIONS = setOf(ACTION_REVEAL, ACTION_KNEW, ACTION_DIDNT, ACTION_SPEAK, ACTION_CONTINUE)
 
         fun component(c: Context) = ComponentName(c, LearnWidget::class.java)
+
+        /** All widget work runs here, one job at a time, never on the main thread. */
+        private val worker = Executors.newSingleThreadExecutor()
+
+        /** Runs [block] in the background and keeps the broadcast alive only until it is done. */
+        private fun BroadcastReceiver.runInBackground(c: Context, block: () -> Unit) {
+            val pending = goAsync()
+            worker.execute {
+                try {
+                    guarded(c, block)
+                } finally {
+                    pending.finish()
+                }
+            }
+        }
 
         private fun errorPrefs(c: Context) =
             c.applicationContext.getSharedPreferences("widget_errors", Context.MODE_PRIVATE)
@@ -199,7 +223,8 @@ class LearnWidget : AppWidgetProvider() {
 
         /** Redraws every placed widget. Safe to call from anywhere (app, notifications). */
         fun refreshAll(c: Context) {
-            guarded(c) { redraw(c) }
+            val app = c.applicationContext
+            worker.execute { guarded(app) { redraw(app) } }
         }
 
         private fun redraw(c: Context) {

@@ -28,10 +28,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 LearnWidget.refreshAll(context)
             }
             Notifier.ACTION_LATER -> Notifier.cancel(context)
-            Notifier.ACTION_SPEAK -> {
-                val pending = goAsync()
-                OneShotSpeaker.speak(context, phrase.english) { pending.finish() }
-            }
+            Notifier.ACTION_SPEAK -> OneShotSpeaker.speak(context.applicationContext, phrase.english) {}
         }
     }
 }
