@@ -105,6 +105,11 @@ fun SettingsScreen() {
                     }
                 }) { Text("Widget ekle") }
             }
+            Text(
+                "Son widget dokunuşu: " + (LearnWidget.lastTap(context) ?: "henüz yok"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             val shown = widgetTest ?: LearnWidget.lastError(context)?.let { "Son widget hatası: $it" }
             if (shown != null) {
                 Text(

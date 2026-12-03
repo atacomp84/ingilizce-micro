@@ -87,43 +87,20 @@ class LearnWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        // Taps now arrive through WidgetActionActivity; this keeps taps on an old card working.
         val action = intent.action ?: return
         if (action !in OWN_ACTIONS) return
+        val id = intent.getStringExtra(EXTRA_ID)
         if (action == ACTION_SPEAK) {
-            // Speak without holding the broadcast: other taps (and other apps) must not wait for audio.
-            val phrase = intent.getStringExtra(EXTRA_ID)?.let { PhraseRepository.byId(context, it) } ?: return
-            OneShotSpeaker.speak(context.applicationContext, phrase.english) {}
+            handleTap(context, action, id)
             return
         }
-        runInBackground(context) { handle(context, intent, action) }
-    }
-
-    /**
-     * Handles a tap on the card the user actually saw (the id in the tap), even if the stored
-     * card changed in the meantime, so a tap is never silently ignored.
-     */
-    private fun handle(context: Context, intent: Intent, action: String) {
-        val w = WidgetStore.load(context)
-        val tapped = intent.getStringExtra(EXTRA_ID)?.let { PhraseRepository.byId(context, it) }
-        when (action) {
-            ACTION_CONTINUE -> WidgetStore.save(context, w.copy(continueDay = SrsStore.today()))
-            ACTION_REVEAL -> if (tapped != null) {
-                WidgetStore.save(context, w.copy(phraseId = tapped.id, revealed = true))
-            }
-            ACTION_KNEW, ACTION_DIDNT -> {
-                if (tapped != null && !WidgetStore.isDoubleTap(context, tapped.id)) {
-                    SrsStore.answer(context, tapped.id, correct = action == ACTION_KNEW)
-                    GoalReminder.onAnswered(context)
-                    advance(context)
-                }
-            }
-        }
-        redraw(context)
+        runInBackground(context) { handleTap(context, action, id) }
     }
 
     companion object {
         private const val ROTATE_AFTER_MS = 55 * 60_000L
-        private const val EXTRA_ID = "phrase_id"
+        const val EXTRA_ID = "phrase_id"
         private const val ACTION_REVEAL = "com.ingilizce.mikro.widget.REVEAL"
         private const val ACTION_KNEW = "com.ingilizce.mikro.widget.KNEW"
         private const val ACTION_DIDNT = "com.ingilizce.mikro.widget.DIDNT"
@@ -132,6 +109,59 @@ class LearnWidget : AppWidgetProvider() {
         private val OWN_ACTIONS = setOf(ACTION_REVEAL, ACTION_KNEW, ACTION_DIDNT, ACTION_SPEAK, ACTION_CONTINUE)
 
         fun component(c: Context) = ComponentName(c, LearnWidget::class.java)
+
+        /**
+         * Handles one tap on the card the user actually saw (the id in the tap), even if the
+         * stored card changed in the meantime, so a tap is never silently ignored.
+         */
+        fun handleTap(c: Context, action: String, id: String?) {
+            guarded(c) {
+                recordTap(c, action)
+                val w = WidgetStore.load(c)
+                val tapped = id?.let { PhraseRepository.byId(c, it) }
+                when (action) {
+                    ACTION_SPEAK -> {
+                        if (tapped != null) OneShotSpeaker.speak(c.applicationContext, tapped.english) {}
+                        return@guarded
+                    }
+                    ACTION_CONTINUE -> WidgetStore.save(c, w.copy(continueDay = SrsStore.today()))
+                    ACTION_REVEAL -> if (tapped != null) {
+                        WidgetStore.save(c, w.copy(phraseId = tapped.id, revealed = true))
+                    }
+                    ACTION_KNEW, ACTION_DIDNT -> {
+                        if (tapped != null && !WidgetStore.isDoubleTap(c, tapped.id)) {
+                            SrsStore.answer(c, tapped.id, correct = action == ACTION_KNEW)
+                            GoalReminder.onAnswered(c)
+                            advance(c)
+                        }
+                    }
+                }
+                redraw(c)
+            }
+        }
+
+        private fun recordTap(c: Context, action: String) {
+            val label = when (action) {
+                ACTION_REVEAL -> "Cevabı göster"
+                ACTION_KNEW -> "Bildim"
+                ACTION_DIDNT -> "Bilemedim"
+                ACTION_SPEAK -> "Dinle"
+                else -> "Devam"
+            }
+            errorPrefs(c).edit()
+                .putString("lastTap", label)
+                .putLong("lastTapAt", System.currentTimeMillis())
+                .apply()
+        }
+
+        /** "14:32 · Bildim" for the last tap that reached the app, shown in Settings. */
+        fun lastTap(c: Context): String? {
+            val p = errorPrefs(c)
+            val label = p.getString("lastTap", null) ?: return null
+            val time = java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.getDefault())
+                .format(java.util.Date(p.getLong("lastTapAt", 0L)))
+            return "$time · $label"
+        }
 
         /** All widget work runs here, one job at a time, never on the main thread. */
         private val worker = Executors.newSingleThreadExecutor()
@@ -354,13 +384,16 @@ class LearnWidget : AppWidgetProvider() {
         }
 
         private fun action(c: Context, action: String, id: String, requestCode: Int): PendingIntent {
-            // FLAG_RECEIVER_FOREGROUND: deliver taps right away even when the app is in the
-            // background. Without it some phones queue the tap until the app is opened again.
-            val i = Intent(c, LearnWidget::class.java)
+            // An invisible activity instead of a broadcast: some phones (Xiaomi, Huawei, Oppo...)
+            // drop broadcasts to apps that are not running, but never block an activity the user taps.
+            val i = Intent(c, WidgetActionActivity::class.java)
                 .setAction(action)
                 .putExtra(EXTRA_ID, id)
-                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
-            return PendingIntent.getBroadcast(
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or
+                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                )
+            return PendingIntent.getActivity(
                 c, requestCode, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
         }
