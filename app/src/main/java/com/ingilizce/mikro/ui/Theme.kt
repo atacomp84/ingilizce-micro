@@ -1,17 +1,102 @@
 package com.ingilizce.mikro.ui
 
+import android.app.Activity
+import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.core.view.WindowCompat
+import com.ingilizce.mikro.data.AppSettings
 
-/** Brand gradient used by the flashcard (and the home-screen widget). */
-val HeroGradient = Brush.linearGradient(listOf(Color(0xFF3B5BDB), Color(0xFF7048E8)))
+
+
+/** User-chosen look; read by [AppTheme], written by the settings screen. */
+object ThemeState {
+    /** 0 = follow the system, 1 = light, 2 = dark. */
+    var mode by mutableIntStateOf(0)
+    var accent by mutableIntStateOf(0)
+
+    fun load(c: Context) {
+        val s = AppSettings.load(c)
+        mode = s.themeMode
+        accent = s.accent
+    }
+}
+
+class Tones(
+    val primary: Color,
+    val onPrimary: Color,
+    val container: Color,
+    val onContainer: Color,
+    val tertiary: Color,
+    val tertiaryContainer: Color,
+    val onTertiaryContainer: Color,
+)
+
+class Accent(
+    val name: String,
+    val gradStart: Color,
+    val gradEnd: Color,
+    val light: Tones,
+    val dark: Tones,
+)
+
+private fun tones(p: Long, onP: Long, pc: Long, opc: Long, t: Long, tc: Long, otc: Long) =
+    Tones(Color(p), Color(onP), Color(pc), Color(opc), Color(t), Color(tc), Color(otc))
+
+/** Selectable palettes. Index 0 is the original indigo-violet look. */
+val Accents = listOf(
+    Accent(
+        "Mavi-mor", Color(0xFF3B5BDB), Color(0xFF7048E8),
+        light = tones(0xFF3B5BDB, 0xFFFFFFFF, 0xFFDFE5FF, 0xFF0B1B5E, 0xFF7048E8, 0xFFEDE5FF, 0xFF2A0E73),
+        dark = tones(0xFFB3C1FF, 0xFF0F2470, 0xFF2A42A6, 0xFFDFE5FF, 0xFFCBB8FF, 0xFF4A2CB0, 0xFFEDE5FF),
+    ),
+    Accent(
+        "Yeşil", Color(0xFF2B8A3E), Color(0xFF0CA678),
+        light = tones(0xFF2B8A3E, 0xFFFFFFFF, 0xFFD3F9D8, 0xFF0B3D16, 0xFF0CA678, 0xFFC3FAE8, 0xFF04372A),
+        dark = tones(0xFF8CE99A, 0xFF0B3D16, 0xFF237032, 0xFFD3F9D8, 0xFF63E6BE, 0xFF0B6B52, 0xFFC3FAE8),
+    ),
+    Accent(
+        "Turuncu", Color(0xFFD9480F), Color(0xFFF59F00),
+        light = tones(0xFFD9480F, 0xFFFFFFFF, 0xFFFFE8CC, 0xFF4A1D00, 0xFFF59F00, 0xFFFFF3BF, 0xFF4A3200),
+        dark = tones(0xFFFFC078, 0xFF4A1D00, 0xFFA63F00, 0xFFFFE8CC, 0xFFFFD43B, 0xFF7A5400, 0xFFFFF3BF),
+    ),
+    Accent(
+        "Pembe", Color(0xFFD6336C), Color(0xFFAE3EC9),
+        light = tones(0xFFD6336C, 0xFFFFFFFF, 0xFFFFDEEB, 0xFF4D0A22, 0xFFAE3EC9, 0xFFF3D9FA, 0xFF3F0A52),
+        dark = tones(0xFFFAA2C1, 0xFF4D0A22, 0xFFA61E4D, 0xFFFFDEEB, 0xFFE599F7, 0xFF7A2A94, 0xFFF3D9FA),
+    ),
+    Accent(
+        "Turkuaz", Color(0xFF0B7285), Color(0xFF1971C2),
+        light = tones(0xFF0B7285, 0xFFFFFFFF, 0xFFC5F6FA, 0xFF032E36, 0xFF1971C2, 0xFFD0EBFF, 0xFF062A4D),
+        dark = tones(0xFF66D9E8, 0xFF032E36, 0xFF0C5A69, 0xFFC5F6FA, 0xFF74C0FC, 0xFF1864AB, 0xFFD0EBFF),
+    ),
+    Accent(
+        "Kırmızı", Color(0xFFC92A2A), Color(0xFFD9480F),
+        light = tones(0xFFC92A2A, 0xFFFFFFFF, 0xFFFFE3E3, 0xFF4A0808, 0xFFD9480F, 0xFFFFE8CC, 0xFF4A1D00),
+        dark = tones(0xFFFFA8A8, 0xFF4A0808, 0xFF9C1F1F, 0xFFFFE3E3, 0xFFFFC078, 0xFFA63F00, 0xFFFFE8CC),
+    ),
+)
+
+fun accentOf(index: Int): Accent = Accents.getOrElse(index) { Accents[0] }
+
+/** Brand gradient used by the flashcard; follows the chosen accent. */
+@Composable
+fun heroBrush(): Brush {
+    val a = accentOf(ThemeState.accent)
+    return Brush.linearGradient(listOf(a.gradStart, a.gradEnd))
+}
 
 private val LightColors = lightColorScheme(
     primary = Color(0xFF3B5BDB),
@@ -83,8 +168,38 @@ private val AppTypography = Typography().run {
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
+    val dark = when (ThemeState.mode) {
+        1 -> false
+        2 -> true
+        else -> isSystemInDarkTheme()
+    }
+    val accent = accentOf(ThemeState.accent)
+    val t = if (dark) accent.dark else accent.light
+    val scheme = (if (dark) DarkColors else LightColors).copy(
+        primary = t.primary,
+        onPrimary = t.onPrimary,
+        primaryContainer = t.container,
+        onPrimaryContainer = t.onContainer,
+        tertiary = t.tertiary,
+        tertiaryContainer = t.tertiaryContainer,
+        onTertiaryContainer = t.onTertiaryContainer,
+    )
+
+    // Keep status/navigation bar icons readable when the chosen mode differs from the system's.
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !dark
+                controller.isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
+
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = scheme,
         typography = AppTypography,
         content = content,
     )

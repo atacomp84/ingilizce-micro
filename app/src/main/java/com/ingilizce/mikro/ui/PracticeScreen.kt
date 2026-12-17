@@ -212,7 +212,7 @@ private fun Flashcard(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .background(HeroGradient)
+                    .background(heroBrush())
                     .padding(22.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

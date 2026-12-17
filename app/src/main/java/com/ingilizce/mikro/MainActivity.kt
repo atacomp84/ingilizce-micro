@@ -14,6 +14,7 @@ import com.ingilizce.mikro.notify.Notifier
 import com.ingilizce.mikro.notify.Reminder
 import com.ingilizce.mikro.ui.AppRoot
 import com.ingilizce.mikro.ui.AppTheme
+import com.ingilizce.mikro.ui.ThemeState
 import com.ingilizce.mikro.widget.LearnWidget
 
 class MainActivity : ComponentActivity() {
@@ -29,6 +30,8 @@ class MainActivity : ComponentActivity() {
         Reminder.ensureScheduled(this)
         GoalReminder.schedule(this)
         askNotificationPermissionOnce()
+
+        ThemeState.load(this)
 
         setContent {
             AppTheme {

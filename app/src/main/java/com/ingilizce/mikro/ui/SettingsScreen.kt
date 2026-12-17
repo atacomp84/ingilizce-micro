@@ -5,15 +5,24 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -26,6 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ingilizce.mikro.data.AppSettings
@@ -72,6 +84,34 @@ fun SettingsScreen() {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ScreenHeader("Ayarlar")
+
+        SectionCard {
+            Text("Uygulama teması", style = MaterialTheme.typography.titleMedium)
+            Text("Mod", style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Sistem", "Açık", "Koyu").forEachIndexed { i, label ->
+                    Pill(label, s.themeMode == i) {
+                        update(s.copy(themeMode = i))
+                        ThemeState.mode = i
+                    }
+                }
+            }
+            Text("Renk", style = MaterialTheme.typography.labelLarge)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Accents.forEachIndexed { i, a ->
+                    AccentDot(a, s.accent == i) {
+                        update(s.copy(accent = i))
+                        ThemeState.accent = i
+                        LearnWidget.refreshAll(context)
+                    }
+                }
+            }
+            Text(
+                accentOf(s.accent).name,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         SectionCard {
             Text("Widget", style = MaterialTheme.typography.titleMedium)
@@ -226,6 +266,24 @@ fun SettingsScreen() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AccentDot(accent: Accent, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(Brush.linearGradient(listOf(accent.gradStart, accent.gradEnd)))
+            .then(
+                if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                else Modifier
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) Icon(Icons.Filled.Check, contentDescription = accent.name, tint = Color.White)
     }
 }
 

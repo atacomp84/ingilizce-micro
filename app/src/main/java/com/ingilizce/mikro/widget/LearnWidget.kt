@@ -288,8 +288,26 @@ class LearnWidget : AppWidgetProvider() {
                 R.drawable.widget_btn_primary, 0xFF3B5BDB.toInt(), R.drawable.widget_btn_secondary),
         )
 
+        /** Gradient backgrounds and button-text colors of the colorful look, per app accent. */
+        private val ACCENT_BG = intArrayOf(
+            R.drawable.widget_bg, R.drawable.widget_bg_a1, R.drawable.widget_bg_a2,
+            R.drawable.widget_bg_a3, R.drawable.widget_bg_a4, R.drawable.widget_bg_a5,
+        )
+        private val ACCENT_TEXT = intArrayOf(
+            0xFF3B5BDB.toInt(), 0xFF2B8A3E.toInt(), 0xFFD9480F.toInt(),
+            0xFFD6336C.toInt(), 0xFF0B7285.toInt(), 0xFFC92A2A.toInt(),
+        )
+
         private fun applyLook(c: Context, v: RemoteViews) {
-            val look = LOOKS.getOrElse(AppSettings.load(c).widgetTheme) { LOOKS[0] }
+            val st = AppSettings.load(c)
+            var look = LOOKS.getOrElse(st.widgetTheme) { LOOKS[0] }
+            if (st.widgetTheme == 2) {
+                val i = st.accent.coerceIn(0, ACCENT_BG.lastIndex)
+                look = Look(
+                    ACCENT_BG[i], look.text, if (i == 0) look.secondary else 0xFFF3F3F8.toInt(),
+                    look.primaryBtn, ACCENT_TEXT[i], look.secondaryBtn,
+                )
+            }
             v.setInt(R.id.w_root, "setBackgroundResource", look.bg)
             listOf(R.id.w_header, R.id.w_main, R.id.w_done_title, R.id.w_wrong).forEach {
                 v.setTextColor(it, look.text)

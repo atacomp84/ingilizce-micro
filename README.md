@@ -20,6 +20,10 @@ Uygulamadaki **"Widget'ı ekle"** düğmesine bas ya da ana ekranda boş yere ba
 İşini bölmemesi için: Rahatsız Etmeyin/Odak modu açıkken kart gelmez, kartlar ses/titreşim yapmaz,
 yeni kart eskisinin yerine geçer, Ayarlar'da **"Bugün sustur"** düğmesi var.
 
+## Tema ve renk
+**Ayarlar › Uygulama teması** bölümünden mod (Sistem / Açık / Koyu) ve 6 renkten biri (Mavi-mor, Yeşil, Turuncu, Pembe, Turkuaz, Kırmızı) seçilir.
+Seçim anında uygulanır; widget'ın **Renkli** görünümü de seçilen rengi takip eder.
+
 ## Yeni kalıp eklemek
 `app/src/main/assets/phrases.json` dosyasına aynı formatta satır ekle (`id` benzersiz olmalı):
 

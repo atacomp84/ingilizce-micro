@@ -18,6 +18,10 @@ data class Settings(
     val goalReminder: Boolean = true,
     /** Widget look: 0 = dark glass (default), 1 = light glass, 2 = colorful gradient. */
     val widgetTheme: Int = 0,
+    /** App look: 0 = follow the system, 1 = light, 2 = dark. */
+    val themeMode: Int = 0,
+    /** App accent color (index into the palette list in Theme.kt). */
+    val accent: Int = 0,
 )
 
 object AppSettings {
@@ -36,6 +40,8 @@ object AppSettings {
             dailyGoal = p.getInt("dailyGoal", d.dailyGoal),
             goalReminder = p.getBoolean("goalReminder", d.goalReminder),
             widgetTheme = p.getInt("widgetTheme", d.widgetTheme),
+            themeMode = p.getInt("themeMode", d.themeMode),
+            accent = p.getInt("accent", d.accent),
         )
     }
 
@@ -49,6 +55,8 @@ object AppSettings {
             .putInt("dailyGoal", s.dailyGoal)
             .putBoolean("goalReminder", s.goalReminder)
             .putInt("widgetTheme", s.widgetTheme)
+            .putInt("themeMode", s.themeMode)
+            .putInt("accent", s.accent)
             .apply()
     }
 
