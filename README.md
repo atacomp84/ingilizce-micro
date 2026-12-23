@@ -32,7 +32,8 @@ Seçim anında uygulanır; widget'ın **Renkli** görünümü de seçilen rengi 
  "category": "Anlamadığında", "level": 1, "pronunciation": "ken yu giv mi ın igzampıl?"}
 ```
 
-`level`: 1 = kolay, 2 = orta, 3 = zor. Yeni kalıplar kolaydan zora doğru sorulur.
+`level`: 1 = kolay, 2 = orta, 3 = zor. Yeni kalıplar kolaydan zora doğru, her seferinde farklı bir konudan
+rastgele seçilerek sorulur; arada bir üst seviyeden de kart gelir. Bilemediğin kart 10 dakika dolmadan tekrar gelmez.
 
 ## APK oluşturma
 **Yol A – GitHub (bilgisayara bir şey kurmadan):**

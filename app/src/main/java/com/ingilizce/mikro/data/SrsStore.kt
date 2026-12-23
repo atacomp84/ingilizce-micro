@@ -24,7 +24,10 @@ object SrsStore {
     private const val KEY_RECENT = "_recent"
 
     /** How many recently shown phrases are kept out of the next picks. */
-    private const val RECENT_SIZE = 20
+    private const val RECENT_SIZE = 60
+
+    /** Cards whose category is avoided for the next pick. */
+    private const val RECENT_CATEGORIES = 2
     private const val KEY_DAY = "_day"
     private const val KEY_DAY_COUNT = "_day_count"
     private const val MIN = 60_000L
@@ -88,9 +91,14 @@ object SrsStore {
     /**
      * Picks the next phrase so practice feels varied and focuses on weak spots:
      * - the last [RECENT_SIZE] shown phrases are skipped, so the same cards don't keep coming back;
-     * - otherwise one group is drawn at random: phrases you got wrong 40%, new phrases 30%,
-     *   reviews that are due 20%, already learned phrases 10% (so they still show up now and then).
-     * Empty groups are skipped and the remaining chances are rescaled.
+     * - a card is only asked again once its wait time is over (a missed card after 10 minutes,
+     *   a learned one after days), so a handful of weak cards can't fill the whole session;
+     * - one group is drawn at random: missed phrases 35%, new phrases 40%, due reviews 25%.
+     *   Empty groups are skipped and the remaining chances are rescaled;
+     * - inside a group, a phrase from a different category than the last few cards is preferred,
+     *   and new phrases are drawn at random among the easiest ones left, not in list order.
+     * If nothing is waiting, a new phrase is shown; only when all are learned and none is due
+     * does the one due soonest come back.
      */
     fun pickNext(
         c: Context,
@@ -108,36 +116,51 @@ object SrsStore {
         val states = pool.map { it to get(c, it.id) }
 
         val weak = states.filter { (_, st) ->
-            st.reviews > 0 && st.box < LEARNED_BOX && (st.box == 0 || st.wrong >= 2)
+            st.reviews > 0 && st.box < LEARNED_BOX && st.due <= now && (st.box == 0 || st.wrong >= 2)
         }
         val weakIds = weak.mapTo(HashSet()) { it.first.id }
         val fresh = states.filter { it.second.reviews == 0 }
         val due = states.filter { (p, st) ->
-            st.reviews > 0 && st.box in 1 until LEARNED_BOX && st.due <= now && p.id !in weakIds
+            st.reviews > 0 && st.box > 0 && st.due <= now && p.id !in weakIds
         }
-        val learned = states.filter { it.second.box >= LEARNED_BOX }
 
         val groups = listOf(
-            Group.WEAK to weak, Group.FRESH to fresh, Group.DUE to due, Group.LEARNED to learned,
+            Group.WEAK to weak, Group.FRESH to fresh, Group.DUE to due,
         ).filter { it.second.isNotEmpty() }
         if (groups.isEmpty()) return states.minByOrNull { it.second.due }?.first
 
         var roll = random.nextInt(groups.sumOf { it.first.weight })
-        val (group, items) = groups.first { roll -= it.first.weight; roll < 0 }
+        val (group, all) = groups.first { roll -= it.first.weight; roll < 0 }
+        // Prefer another topic than the last cards, so the deck doesn't feel like one long list.
+        val recentCats = recentCategories(c, phrases)
+        val items = all.filter { it.first.category !in recentCats }.ifEmpty { all }
         val chosen = when (group) {
-            // Most-missed first, with a little randomness among them.
+            // Most-missed first, with some randomness among them.
             Group.WEAK -> items.sortedByDescending { it.second.wrong }
-                .take(maxOf(3, items.size / 2))
+                .take(maxOf(5, items.size / 2))
                 .random(random)
-            // Easiest first, in list order.
-            Group.FRESH -> items.minByOrNull { it.first.level }!!
-            Group.DUE -> items.minByOrNull { it.second.due }!!
-            Group.LEARNED -> items.random(random)
+            // Easiest level first, random within it. Every few cards one level up, for variety.
+            Group.FRESH -> {
+                val minLevel = items.minOf { it.first.level }
+                val maxLevel = if (random.nextInt(4) == 0) minLevel + 1 else minLevel
+                items.filter { it.first.level <= maxLevel }.random(random)
+            }
+            // Longest overdue first, a little randomness among the oldest.
+            Group.DUE -> items.sortedBy { it.second.due }.take(5).random(random)
         }
         return chosen.first
     }
 
-    private enum class Group(val weight: Int) { WEAK(40), FRESH(30), DUE(20), LEARNED(10) }
+    private enum class Group(val weight: Int) { WEAK(35), FRESH(40), DUE(25) }
+
+    /** Categories of the last few shown cards. */
+    private fun recentCategories(c: Context, phrases: List<Phrase>): Set<String> {
+        val ids = prefs(c).getString(KEY_RECENT, "").orEmpty().split(',')
+            .filter { it.isNotEmpty() }.takeLast(RECENT_CATEGORIES)
+        if (ids.isEmpty()) return emptySet()
+        val wanted = ids.toHashSet()
+        return phrases.filter { it.id in wanted }.mapTo(HashSet()) { it.category }
+    }
 
     private fun recent(c: Context): Set<String> =
         prefs(c).getString(KEY_RECENT, "").orEmpty().split(',').filterTo(HashSet()) { it.isNotEmpty() }
